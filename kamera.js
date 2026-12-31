@@ -152,6 +152,7 @@ function cele(p,z,R=new Czytnik(),dt=.033){const o=(k,s=1)=>Math.max(0,p[k]-z[k]
  else if(X.wstyd>.35&&otw<.12){c.lan='C';c.lt=X.wstyd*zeby}
  else if(X.zyczliwy<.3){c.lan='C';c.lt=X.cien*zeby*(1-prog(otw,.09,.14))*lerp(1,.6,mowa)}
  else{c.lan='A';c.lt=prog(X.zyczliwy,.3,.6)*(zeby+prog(otw,.07,.14)*prog(sm,.4,.7)+prog(otw,.18,.34)*(1+(1-prog(sm,.4,.7))))}
+ c.usm=Math.max(X.cien,X.zyczliwy,X.smiech,X.wstyd);c.moc=moc;c.mowa=mowa;
  // co świeci się na liście min
  R.X=X;R.widac=Object.keys(X).filter(k=>X[k]>.45&&(k!='zyczliwy'||(X.smiech<.45&&X.wstyd<.45)));return c}
 
@@ -163,12 +164,13 @@ Twarz.prototype.zKamery=function(dt){this.T+=dt;const c=this.kam.c,q=this.q;this
 // Dawne miny Kai (MINY z twarz.js) to krótkie scenki: grają raz i same się kończą. Nowe (MINY_K) trwają, aż je wyłączysz.
 // ciągi uśmiechów: do innego ciągu przechodzi się przez zamknięte usta
 Twarz.prototype.ciag=function(c,dt){const g=c.jez>.05?0:c.lt||0;this.lt??=0;if(c.lan&&c.lan!=this.lan||(c.lan=='D'&&!!c.lr!=!!this.lr)){this.lt+=(0-this.lt)*(1-Math.exp(-dt*20));if(this.lt<.08){this.lan=c.lan;this.lr=!!c.lr;this.lt=0}}else this.lt+=(g-this.lt)*(1-Math.exp(-dt*(g<this.lt?22:16)));if(g==0&&this.lt<.01)this.lt=0};
-const NAK={mina:null,t:0,dod:new Set()};
+const NAK={nies:true,mina:null,t:0,dod:new Set()};
 function scenka(n,t){const S=MINY[n].s;let i=0;while(i<S.length&&t>S[i][0]){t-=S[i][0];i++}if(i>=S.length)return null;
  const p={...SPOK,...S[i][1]},kat=SC[n][i]??0,st=Math.sign(kat)||1,wz=st*cl((p.gx+1)/2)*.85,takt=MINY[n].takt?Math.sin(NAK.t*8.4)*.05:0;
  return{c:{oL:p.o,oR:p.o,biL:p.bi,biR:p.bi,byL:p.by,byR:p.by,lookL:wz,lookR:wz,gy:p.gy,mcL:p.mc,mcR:p.mc,mp:p.mp,mo:p.mo,ug:p.ug,gr:p.gr,hy:p.hy,zr:p.zr,ru:p.ru},ct:kat*.55,pi:-p.hr*75,rol:takt,v:S[i][2]||5}}
 function naloz(c,dt){NAK.t+=dt;NAK.v=0;const r={...c},dodaj=p=>{for(const n in p)r[n]=n=='mo'?Math.max(p[n],c.mo):p[n]},koniec=()=>{NAK.mina=null;NAK.zmiana?.()};
- if(NAK.mina){const m=NAK.mina;r.zb=r.nos=r.ux=r.dz=r.ug=r.mp=r.wes=r.dlL=r.dlR=r.zy=r.kl=r.gr=r.hy=r.ru=0;r.zr=1;r.lan='';r.lt=0;if(m.stara){const q=scenka(m.stara,NAK.t);if(q){dodaj(q.c);r.ct+=q.ct;r.pi+=q.pi;r.rol+=q.rol;NAK.v=q.v}else koniec()}else{dodaj(m.ruch?m.ruch(NAK.t):m.p);if(r.lan=='A')r.lt=Math.max(r.lt,Math.min(3,c.mo*2.6));if(m.czas&&NAK.t>m.czas)koniec()}}
+ if(NAK.mina){const m=NAK.mina;r.zb=r.nos=r.ux=r.dz=r.ug=r.mp=r.wes=r.dlL=r.dlR=r.zy=r.kl=r.gr=r.hy=r.ru=0;r.zr=1;r.lan='';r.lt=0;if(m.stara){const q=scenka(m.stara,NAK.t);if(q){dodaj(q.c);r.ct+=q.ct;r.pi+=q.pi;r.rol+=q.rol;NAK.v=q.v}else koniec()}else{dodaj(m.ruch?m.ruch(NAK.t):m.p);if(r.lan=='A')r.lt=Math.max(r.lt,Math.min(3,c.mo*2.6));if(m.gest)dodajGest(r,m.gest,NAK.t,m.s);if(m.czas&&NAK.t>m.czas)koniec()}}
+ else if(NAK.nies&&c.usm!=null)NIES.krok(r,c,dt);
  for(const m of NAK.dod)dodaj(m.p);return r}
 
 // włącza i wyłącza sterowanie; c=null oddaje Kaję jej własnemu życiu. sama: bez kamery, więc mruga sama
