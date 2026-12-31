@@ -3,7 +3,7 @@
 // o powieka górna, dl dolna, by brew w górę, bi brew w dół (minus: żal), look i gy spojrzenie, mc kącik ust, ux usta w bok, zb zęby, sz szerokość ust, zy miękki uśmiech, lan i lt narysowany uśmiech z zębami (ciąg i miejsce w nim), jez język, nos zmarszczony, wes śmiejące się zamknięte oczy, ru rumieniec, gr grzywka na oczy, hy schowanie w kołnierz.
 const oba=(n,v)=>({[n+'L']:v,[n+'R']:v}),stare=b=>Object.keys(MINY).filter(n=>!!MINY[n].b==b).map(n=>({n:MINY[n].n,stara:n}));
 const GRUPY=[
- {n:'Robi je sama z kamery',zywe:1,m:Object.entries(Z_KAMERY).map(([k,m])=>({...m,k}))},
+ {n:'Odcienie, które czyta z Twojej twarzy',zywe:1,m:Object.entries(Z_KAMERY).map(([k,m])=>({...m,k}))},
  {n:'Nieśmiałe gesty',m:[{n:'Dokłada je sama',przel:1},...Object.entries(GESTY).map(([k,g])=>({n:g.n,gest:k,czas:g.czas,s:1,p:{...Z_KAMERY.cien.p,...(k=='zamyka'||k=='siebie'?{lan:'C',lt:.8,...oba('mc',.5)}:{})}}))]},
  {n:'Od środka',m:[...stare(false),
   {n:'Uśmiech do siebie',p:{mcL:.42,mcR:.52,...oba('o',.42),gy:.7,...oba('by',.1),...oba('bi',-.35),ru:.5,zy:1,gr:.25}},
