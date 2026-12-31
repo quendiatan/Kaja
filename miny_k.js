@@ -4,6 +4,7 @@
 const oba=(n,v)=>({[n+'L']:v,[n+'R']:v}),stare=b=>Object.keys(MINY).filter(n=>!!MINY[n].b==b).map(n=>({n:MINY[n].n,stara:n}));
 const GRUPY=[
  {n:'Odcienie, które czyta z Twojej twarzy',zywe:1,m:Object.entries(Z_KAMERY).map(([k,m])=>({...m,k}))},
+ {n:'Wzorce z nagrań',zywe:1,m:WZORCE},
  {n:'Nieśmiałe gesty',m:[{n:'Dokłada je sama',przel:1},...Object.entries(GESTY).map(([k,g])=>({n:g.n,gest:k,czas:g.czas,s:1,p:{...Z_KAMERY.cien.p,...(k=='zamyka'||k=='siebie'?{lan:'C',lt:.8,...oba('mc',.5)}:{})}}))]},
  {n:'Od środka',m:[...stare(false),
   {n:'Uśmiech do siebie',p:{mcL:.42,mcR:.52,...oba('o',.42),gy:.7,...oba('by',.1),...oba('bi',-.35),ru:.5,zy:1,gr:.25}},
