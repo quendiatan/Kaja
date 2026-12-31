@@ -1,7 +1,9 @@
 // Głowa w trybie kamery. Klatki co 2,5 stopnia (k00..k36), a pomiędzy nimi obrót domyka siatka w shaderze.
 // Rysy twarzy liczone są z tego samego manekina co w glowa.js, tylko dla dowolnego kąta. Do gry i do „próby ruchu” to nie należy.
 const KL={},wczytajKlatki=()=>Promise.all([...Array(37)].map((_,k)=>['k'+k,'k'+String(k).padStart(2,'0')]).concat([0,1,2,3].map(j=>['m'+j,'m'+j])).map(async([n,p])=>{const i=new Image();i.src=p+'.webp';await i.decode();KL[n]=i}).concat((async()=>{const i=new Image();i.src='grzywki.webp';await i.decode();// jeden arkusz: 8 w rzędzie, k0..k36 i m0..m3
- for(let j=0;j<41;j++){const c=document.createElement('canvas');c.width=300;c.height=160;c.getContext('2d').drawImage(i,j%8*300,(j/8|0)*160,300,160,0,0,300,160);KL['g'+(j<37?'k'+j:'m'+(j-37))]=c}})()));
+ for(let j=0;j<41;j++){const c=document.createElement('canvas');c.width=300;c.height=160;c.getContext('2d').drawImage(i,j%8*300,(j/8|0)*160,300,160,0,0,300,160);KL['g'+(j<37?'k'+j:'m'+(j-37))]=c}})(),(async()=>{const i=new Image();i.src='usmiechy.webp';await i.decode();KL.us=i})()));
+// arkusz uśmiechów: 5 kątów (0..25 stopni) po 34 obrazki 320 x 188, w dwóch rzędach po 17
+const CIAG={A:[0,15],B:[16,5],C:[22,5],D:[28,5]};
 const tab=(t,f)=>{const i=Math.min(t.length-2,Math.floor(f));return lerp(t[i],t[i+1],f-i)},pas=(f,a,b)=>cl((f-a)/(b-a));
 function ujF(f){const a=f*Math.PI/18,C=Math.cos(a),S=Math.sin(a),x=(X,Z)=>(X*C+Z*S)*2.1,K=tab(KO,f),b=x(-12,78),w=lerp(61,59,f/9),far=x(41,62),fin=x(12,78),r=K-2,sk=x(-11,71);
  return{f,K,m:RM*S,bl:[b-w,b],da:[Math.min(far,K+22),fin],sp:cl((far-fin)/60,.4,1),n0:lerp(x(0,80),sk+19.5,pas(f,.3,1.5)),R:NOP.map(([y,z])=>[z*S*2.1,297+(y-130)*2.1]),sk,us:[x(-15.2,63),Math.min(x(15.2,63),r),f?lerp(x(0,82),x(0,61),.45):0]}}
@@ -9,7 +11,7 @@ function ujF(f){const a=f*Math.PI/18,C=Math.cos(a),S=Math.sin(a),x=(X,Z)=>(X*C+Z
 // sz: szerokość z mówienia (minus: usta zebrane jak przy „u”, plus: rozciągnięte jak przy „i”), zy: miękki, życzliwy uśmiech, kl: kiełki chochlika, fw: dolna warga pod zębami jak przy „f”
 const mieszaj=(a,b,t)=>'rgb('+[0,1,2].map(i=>Math.round(lerp(a[i],b[i],t))).join()+')';
 Twarz.prototype.ustaK=function(g,M,p){const s=M.s,ml=p.mcl,mr=p.mcr,sm=cl((Math.max(0,ml)+Math.max(0,mr))/2),zy=cl(p.zy||0)*cl(sm*2.5),hk=v=>-v*(v>0?lerp(15,9.5,zy):11)*s,cx=M.cx+p.ux*9*s,cy=M.cy,wl=M.cx-M.l[0],wr=M.r[0]-M.cx,j=p.jez||0,zc=p.zb*cl((.24-p.mo)/.12),sz=cl(p.sz||0,-1,1),fw=cl(p.fw||0),mo=Math.max(p.mo*(19+9*sm*(1-zy*.45)),j*9,zc*(11+p.kl*3),fw*7.5)*s,pr=p.mp,ug=p.ug,kr=Math.max(p.dz,-sz),ss=1-kr*.38-pr*.05-Math.min(1,p.mo)*.1*(1-sm)+zc*.12+Math.max(0,sz)*.17,
- lx=cx-wl*(ss+Math.max(0,ml)*lerp(.2,.15,zy)),rx=cx+wr*(ss+Math.max(0,mr)*lerp(.2,.15,zy)),pelne=1+cl(kr)*.28,up=M.up*(1-pr*.6-sm*lerp(.3,.5,zy)-zy*cl(p.mo*3)*.16)*pelne,dn=M.dn*(1-pr*.5-ug*.35-fw*.55-sm*lerp(.3,.36,zy)-cl(mo/(30*s))*.2)*pelne,c=cy+pr*1.5*s+sm*lerp(4,5.5,zy)*s-cl(mo/(26*s))*2.5*(1-sm)*s,ld=c+mo,okr=cl((kr-.25)/.45)*cl(mo/(4*s))*(1-sm),ly=lerp(M.l[1]+hk(ml)-zy*1.5*s,c+mo*.42,okr),ry=lerp(M.r[1]+hk(mr)*.95-zy*1.5*s,c+mo*.42,okr),T='#241013',luk=2.5*(1-zy)*(1-okr);
+ lx=cx-wl*(ss+Math.max(0,ml)*lerp(.2,.15,zy)),rx=cx+wr*(ss+Math.max(0,mr)*lerp(.2,.15,zy)),pelne=1+cl(kr)*.28,up=M.up*(1-pr*.6-sm*lerp(.3,.5,zy)-zy*cl(p.mo*3)*.16)*pelne,dn=M.dn*(1-pr*.5-ug*.35-fw*.55-sm*lerp(.3,.36,zy)-cl(mo/(30*s))*.2)*pelne,c=cy+pr*1.5*s+sm*lerp(4,5.5,zy)*s-cl(mo/(26*s))*2.5*(1-sm)*s,ld=c+mo,okr=cl((kr-.25)/.45)*cl(mo/(4*s))*(1-sm),ly=lerp(M.l[1]+hk(ml)-zy*1.5*s,c+mo*.42,okr),ry=lerp(M.r[1]+hk(mr)*.95*Math.min(1,.05+1.25*wr/wl)-zy*1.5*s,c+mo*.42,okr),T='#241013',luk=2.5*(1-zy)*(1-okr);
  // okr: usta zaokrąglone, kąciki schodzą na środek i całość robi się owalna
  const linia=()=>{const h=lerp(lerp(.4,.3,zy),.04,okr),v=lerp(lerp(.85,.8,zy),.75,okr),w=lerp(lerp(.75,.62,zy),.5,okr);g.moveTo(lx,ly);g.bezierCurveTo(lerp(lx,cx,h),lerp(ly,c,v),lerp(lx,cx,w),c-luk*s,cx,c+ug*2*s);g.bezierCurveTo(lerp(rx,cx,w),c-luk*s,lerp(rx,cx,h),lerp(ry,c,v),rx,ry)};
  const k=lerp(.14,.05,sm)*(1-okr),a=[lerp(lx,cx,k),lerp(ly,c,k*1.6)],b=[lerp(rx,cx,k),lerp(ry,c,k*1.6)],otw=mo>1*s;
@@ -39,6 +41,11 @@ const LW=document.createElement('canvas');
 // rysuje fn z przezroczystością a (całość naraz, bez prześwitów między kreskami)
 function warstwa(g,a,fn){if(a<=.01)return;if(a>=.99){fn(g);return}const c=g.canvas,q=LW.getContext('2d');if(LW.width!=c.width||LW.height!=c.height){LW.width=c.width;LW.height=c.height}q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(g.getTransform());q.lineCap=q.lineJoin='round';fn(q);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=a;g.drawImage(LW,0,0);g.restore()}
 
+// uśmiech z arkusza; pos: miejsce w ciągu (1 to jeden rysunek z Gemini, pomiędzy są klatki pośrednie)
+const US25=ujF(2.5).us,US0=ujF(0).us;
+Twarz.prototype.usmiech=function(g,k,U,lew){const[o,n]=CIAG[this.lan],nr=o+Math.min(n,Math.round(this.lt*5)),w=Math.min(1,k/10),od=this.lan=='D'&&this.lr!=lew,a=od?0:Math.round(w*4),i=a*34+nr,sx=k>10||od?(U.us[1]-U.us[0])/(od?US0[1]-US0[0]:US25[1]-US25[0]):1,x=U.us[2]+lerp(-US0[2],57.5-US25[2],w)*(k>10?sx:1);
+ g.save();g.translate(x,0);g.scale(od?-sx:sx,1);g.imageSmoothingQuality='high';g.drawImage(KL.us,nr%17*320,(a*2+(nr/17|0))*188,320,188,-80,356,160,94);g.restore()};
+
 // k: numer klatki 0..36, lew: odbicie. Zwraca płótno 600 x 672 (razy sc), środek głowy w x=270
 Twarz.prototype.glowaK=function(k,lew,sc){const c=this.cK||(this.cK=document.createElement('canvas')),w=Math.ceil(600*sc),h=Math.ceil(672*sc);if(c.width!=w||c.height!=h){c.width=w;c.height=h}
  const g=c.getContext('2d'),q=this.q,f=k/4,U=ujF(f),T='#0b0a0c',SK='#f8d4c0',sr=p=>`rgba(168,104,90,${p})`;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(sc,0,0,sc,270*sc,0);g.imageSmoothingQuality='high';g.drawImage(KL[(lew&&k<4?'m':'k')+k],-270,0,600,672);g.lineCap=g.lineJoin='round';
@@ -54,7 +61,7 @@ Twarz.prototype.glowaK=function(k,lew,sc){const c=this.cK||(this.cK=document.cre
  warstwa(g,bliz,g=>E(g,...U.bl,1,1,s1));if(U.da[0]-U.da[1]>13)warstwa(g,dal,g=>E(g,...U.da,U.sp,0,s2));
  warstwa(g,1-bliz,g=>{g.save();g.translate(U.bl[1]+4-194*2.1,300-130.5*2.1);g.scale(2.1,2.1);this.okoP(g,{...oczy(s1),gx:cl(.5+q['look'+s1]*znak,-1,1)},T);g.restore()});
  // nos: przy patrzeniu w górę i w dół wysuwa się trochę bardziej niż reszta twarzy
- g.save();g.translate(0,-Math.sin(this.pi*Math.PI/180)*22);
+ g.save();g.translate(0,-Math.sin(this.pi*Math.PI/180)*22-(this.lt>.05?this.lan=='A'?3*Math.min(1,this.lt)+10*cl(this.lt-2):3*this.lt:0));
  warstwa(g,f<1.4?1:0,g=>{const n=U.n0;g.fillStyle=sr(.42);g.beginPath();g.moveTo(n-18,366);g.quadraticCurveTo(n-9,361,n,363);g.quadraticCurveTo(n+9,361,n+18,366);g.quadraticCurveTo(n+10,376,n,381);g.quadraticCurveTo(n-10,376,n-18,366);g.fill();for(const s of[1]){g.strokeStyle=T;g.lineWidth=2.6;g.beginPath();kr(g,[[n+s*17,357],[n+s*20.5,364],[n+s*16,371],[n+s*13,371]]);g.stroke();g.lineWidth=3.6;g.beginPath();kr(g,[[n+s*13.5,371],[n+s*10.5,367],[n+s*5,369]]);g.stroke()}});
  warstwa(g,Math.min(f<1.4?0:1,pas(f,6.7,6.2)),g=>{const R=U.R,w=U.sk,k=R[R.length-1],o=f>=5.5;g.fillStyle=SK;g.beginPath();kr(g,R);g.lineTo(k[0]-14,k[1]+1);g.lineTo(w+4,372);g.lineTo(w+2,352);g.lineTo(R[2][0]-13,R[2][1]+14);g.lineTo(R[1][0]-7,R[1][1]);g.closePath();g.fill();
   const t=R.reduce((a,b)=>b[0]>a[0]?b:a),kd=R.length-(o?3:1);g.fillStyle=sr(.42);g.beginPath();g.moveTo(w+1,367);g.quadraticCurveTo(lerp(w,t[0],.5),358,t[0]-5,362);g.quadraticCurveTo(t[0]-8,370,R[kd][0]-2,R[kd][1]);g.quadraticCurveTo(lerp(w,R[kd][0],.5),377,w+1,367);g.fill();
@@ -68,7 +75,7 @@ Twarz.prototype.glowaK=function(k,lew,sc){const c=this.cK||(this.cK=document.cre
  if(q.nos>.12&&f<6.5){const n=lerp(U.bl[1],Math.max(U.da[1],U.bl[1]+16),.5)-(f>1.4?10:0);g.strokeStyle=`rgba(60,28,26,${cl(q.nos)*.85})`;g.lineWidth=2.2;for(const[y,r]of[[318,9],[326,11]]){g.beginPath();g.moveTo(n-r,y-3);g.quadraticCurveTo(n,y+3,n+r,y-3);g.stroke()}for(const s of[-1,1]){const x=lerp(U.bl[1],U.sk,.6)+(s>0?Math.max(18,U.sk+44-U.bl[1]):0);g.beginPath();g.moveTo(x,346);g.quadraticCurveTo(x+s*6,352,x+s*9,364);g.stroke()}}
  g.restore();
  // usta
- const fp=pas(f,6.3,6.8);warstwa(g,1-fp,g=>{const[a,b,x]=U.us;this.ustaK(g,{l:[a,410],r:[b,409],cx:x,cy:407.5,up:10.5,dn:15,s:.88},pu)});
+ const fp=pas(f,6.3,6.8);const la=this.lt>.02&&CIAG[this.lan]?k>16?1:cl(this.lt/.16):0;warstwa(g,1-fp,g=>{const[a,b,x]=U.us;if(la<1)this.ustaK(g,{l:[a,410],r:[b,409],cx:x,cy:407.5,up:10.5,dn:15,s:.88},pu);if(la>0){g.save();g.globalAlpha*=la;this.usmiech(g,k,U,lew);g.restore()}});
  warstwa(g,fp,g=>{const x=U.K+1,mo=pu.mo*8;if(mo>1||pu.ug>.2||pu.mp>.3){g.fillStyle=SK;g.beginPath();g.moveTo(x-26,388);g.lineTo(x-5,388);g.lineTo(x-5,404);g.lineTo(x-13,417);g.lineTo(x-22,428);g.lineTo(x-34,428);g.fill()}g.save();g.beginPath();g.rect(-270,0,x+270-1,700);g.clip();g.translate(x-199*2.1,407-184.2*2.1);g.scale(2.1,2.1);this.ustaP(g,{...pu,mc:cl(pu.mc,-1,1)});g.restore();if(q.jez>.05){const j=q.jez,y=409;g.fillStyle='#d8837b';g.strokeStyle=T;g.lineWidth=2.4;g.beginPath();g.moveTo(x-24,y-1);g.quadraticCurveTo(x-6,y-4,x+3+9*j,y+3);g.bezierCurveTo(x+7+12*j,y+9*j+3,x+4+10*j,y+20*j+3,x-3+4*j,y+17*j+3);g.quadraticCurveTo(x-10,y+7,x-24,y+4);g.closePath();g.fill();g.stroke()}});
  // grzywka zsuwa się na oczy
  if(q.gr>.03){const z=q.gr,s=1+.74*z,G0=tab(GZ.map(a=>a[0]),f),G1=tab(GZ.map(a=>a[1]),f),sw=Math.sin(this.T*1.6)*1.5*z;g.save();g.translate(G0,170);g.transform(1,0,sw/(100*s),s,0,0);g.drawImage(KL['g'+(lew&&k<4?'m':'k')+k],-24,0,G1+48,115);g.restore()}
