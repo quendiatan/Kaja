@@ -15,7 +15,7 @@ function klatka(ms){requestAnimationFrame(klatka);const dt=Math.min(.05,(ms-ost)
 // --- kamera ---
 function czytaj(ms,dt){if(vi.readyState<2)return;if(vi.currentTime!==ostV){ostV=vi.currentTime;let w;try{w=LM.detectForVideo(vi,ms)}catch(e){console.error(e);wylacz('Rozpoznawanie twarzy przerwało pracę. Odśwież stronę i spróbuj jeszcze raz.');return}
   const m=w.facialTransformationMatrixes?.[0]?.data,b=w.faceBlendshapes?.[0]?.categories;
-  if(m&&b){brak=0;const p=pomiar(m,Object.fromEntries(b.map(q=>[q.categoryName,q.score])),punkty(w.faceLandmarks[0],vi.videoWidth,vi.videoHeight)),krok=cl((ms-ostT)/1000,.005,.2);ostT=ms;if(zero.dodaj(p)){cel=cele(p,zero.z,czyt,krok);NAG.pomiar(p,b,w.faceLandmarks[0],cel,czyt);swiec(czyt.X);pisz('Kaja powtarza Twoje ruchy. Jeśli patrzy krzywo, usiądź prosto i kliknij „Ustaw na wprost”.')}else{cel=NEUTRAL;pisz('Popatrz przez chwilę prosto w ekran, ze spokojną twarzą.')}}
+  if(m&&b){brak=0;const p=pomiar(m,Object.fromEntries(b.map(q=>[q.categoryName,q.score])),punkty(w.faceLandmarks[0],vi.videoWidth,vi.videoHeight),lata(vi,w.faceLandmarks[0],vi.videoWidth,vi.videoHeight)),krok=cl((ms-ostT)/1000,.005,.2);ostT=ms;if(zero.dodaj(p,krok)){cel=cele(p,zero.z,czyt,krok);NAG.pomiar(p,b,w.faceLandmarks[0],cel,czyt);swiec(czyt.X);pisz('Kaja powtarza Twoje ruchy. Jeśli patrzy krzywo, usiądź prosto i kliknij „Ustaw na wprost”.')}else{cel=NEUTRAL;pisz('Popatrz przez chwilę prosto w ekran, ze spokojną twarzą.')}}
   else brak+=.001}
  if(brak>0){brak+=dt;if(brak>.7){cel=NEUTRAL;swiec({});pisz('Nie widzę Twojej twarzy. Usiądź przodem do kamery, w lepszym świetle.')}}}
 // informacja o prywatności: wyraźna przed włączeniem kamery, drobna w trakcie
