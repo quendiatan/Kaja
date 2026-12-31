@@ -5,6 +5,11 @@ const oba=(n,v)=>({[n+'L']:v,[n+'R']:v}),stare=b=>Object.keys(MINY).filter(n=>!!
 const GRUPY=[
  {n:'Robi je sama z kamery',zywe:1,m:Object.entries(Z_KAMERY).map(([k,m])=>({...m,k}))},
  {n:'Od środka',m:[...stare(false),
+  {n:'Uśmiech do siebie',p:{mcL:.42,mcR:.52,...oba('o',.42),gy:.7,...oba('by',.1),...oba('bi',-.35),ru:.5,zy:1,gr:.25}},
+  {n:'Uśmiech w kołnierz',p:{lan:'C',lt:.6,...oba('mc',.5),...oba('o',.7),...oba('by',.2),...oba('bi',-.6),gy:.15,ru:.9,zy:1,hy:.8,zr:1.2}},
+  {n:'Nieobecna',p:{...oba('o',.5),...oba('look',.35),gy:.15,...oba('by',.05),...oba('bi',-.15),mp:.1,zr:1.25}},
+  {n:'Nic nie powie',p:{...oba('o',.56),...oba('dl',.12),mp:.6,mcL:-.06,mcR:-.12,...oba('by',-.05)}},
+  {n:'Zmęczone powieki',p:{oL:.34,oR:.4,...oba('bi',-.3),...oba('by',.12),...oba('mc',-.12),zr:1.1}},
   {n:'Smutne oczy',p:{...oba('o',.85),...oba('bi',-.95),...oba('by',.35),...oba('mc',-.5),gy:-.2,zr:1.4}}]},
  {n:'Reakcje na świat',m:[...stare(true),
   {n:'Osłupienie',p:{...oba('o',1.25),...oba('by',1),mo:.75,dz:.3,zr:.55}},
