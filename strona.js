@@ -10,21 +10,22 @@ function deszcz(T){const c=$('pd'),g=c.getContext('2d'),w=c.width,h=c.height;g.c
 let ost=0,ryt=0;
 function klatka(ms){requestAnimationFrame(klatka);const dt=Math.min(.05,(ms-ost)/1000);ost=ms;if(strum)czytaj(ms,dt);const na=NAK.mina||NAK.dod.size;
  if(strum&&cel)steruj(PT,naloz(cel,dt));else if(na||(PT.tw.kam&&strum)){const T=ms/1000;steruj(PT,naloz(spokoj?NEUTRAL:{...NEUTRAL,ct:Math.sin(T*.6)*11,pi:Math.sin(T*.43)*4,rol:Math.sin(T*.37)*.04},dt),true)}else steruj(PT,null);
- if(!spokoj||strum||na)PT.krok(dt);ryt+=dt;if(ryt<1/45)return;ryt=0;PT.rysuj();deszcz(spokoj?0:ms/1000)}
+ if(!spokoj||strum||na)PT.krok(dt);ryt+=dt;if(ryt<1/45)return;ryt=0;PT.rysuj();NAG.klatka(ms);deszcz(spokoj?0:ms/1000)}
 
 // --- kamera ---
 function czytaj(ms,dt){if(vi.readyState<2)return;if(vi.currentTime!==ostV){ostV=vi.currentTime;let w;try{w=LM.detectForVideo(vi,ms)}catch(e){console.error(e);wylacz('Rozpoznawanie twarzy przerwało pracę. Odśwież stronę i spróbuj jeszcze raz.');return}
   const m=w.facialTransformationMatrixes?.[0]?.data,b=w.faceBlendshapes?.[0]?.categories;
-  if(m&&b){brak=0;const p=pomiar(m,Object.fromEntries(b.map(q=>[q.categoryName,q.score])),punkty(w.faceLandmarks[0],vi.videoWidth,vi.videoHeight)),krok=cl((ms-ostT)/1000,.005,.2);ostT=ms;if(zero.dodaj(p)){cel=cele(p,zero.z,czyt,krok);swiec(czyt.X);pisz('Kaja powtarza Twoje ruchy. Jeśli patrzy krzywo, usiądź prosto i kliknij „Ustaw na wprost”.')}else{cel=NEUTRAL;pisz('Popatrz przez chwilę prosto w ekran, ze spokojną twarzą.')}}
+  if(m&&b){brak=0;const p=pomiar(m,Object.fromEntries(b.map(q=>[q.categoryName,q.score])),punkty(w.faceLandmarks[0],vi.videoWidth,vi.videoHeight)),krok=cl((ms-ostT)/1000,.005,.2);ostT=ms;if(zero.dodaj(p)){cel=cele(p,zero.z,czyt,krok);NAG.pomiar(p,b,w.faceLandmarks[0],cel,czyt);swiec(czyt.X);pisz('Kaja powtarza Twoje ruchy. Jeśli patrzy krzywo, usiądź prosto i kliknij „Ustaw na wprost”.')}else{cel=NEUTRAL;pisz('Popatrz przez chwilę prosto w ekran, ze spokojną twarzą.')}}
   else brak+=.001}
  if(brak>0){brak+=dt;if(brak>.7){cel=NEUTRAL;swiec({});pisz('Nie widzę Twojej twarzy. Usiądź przodem do kamery, w lepszym świetle.')}}}
 // informacja o prywatności: wyraźna przed włączeniem kamery, drobna w trakcie
 function ekran(w){document.body.classList.toggle('kam',w);uloz()}
-function wylacz(t){strum?.getTracks().forEach(q=>q.stop());strum=null;vi.srcObject=null;cel=null;swiec({});ekran(false);go.textContent='Włącz kamerę';go.setAttribute('aria-pressed',false);ze.hidden=true;pisz(t||'Kamera wyłączona. Kaja znowu żyje sama.')}
+function wylacz(t){NAG.koniec();$('na').hidden=true;strum?.getTracks().forEach(q=>q.stop());strum=null;vi.srcObject=null;cel=null;swiec({});ekran(false);go.textContent='Włącz kamerę';go.setAttribute('aria-pressed',false);ze.hidden=true;pisz(t||'Kamera wyłączona. Kaja znowu żyje sama.')}
 go.onclick=async()=>{if(strum){wylacz();return}go.disabled=true;pisz('Zgódź się na użycie kamery, jeśli przeglądarka zapyta.');
- try{const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'}});vi.srcObject=s;await vi.play();strum=s;ekran(true);s.getVideoTracks()[0].onended=()=>wylacz('Kamera się rozłączyła.');zero.od();czyt=new Czytnik();brak=0;ostV=-1;go.textContent='Wyłącz kamerę';go.setAttribute('aria-pressed',true);ze.hidden=false}
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'}});vi.srcObject=s;await vi.play();strum=s;ekran(true);s.getVideoTracks()[0].onended=()=>wylacz('Kamera się rozłączyła.');zero.od();czyt=new Czytnik();brak=0;ostV=-1;go.textContent='Wyłącz kamerę';go.setAttribute('aria-pressed',true);ze.hidden=$('na').hidden=false}
  catch(e){pisz(e.name=='NotFoundError'?'Nie znalazłem kamery w tym komputerze.':e.name=='NotReadableError'?'Kamera jest zajęta przez inny program. Zamknij go i spróbuj jeszcze raz.':'Kamera jest zablokowana. Jeśli zgoda już jest, kliknij jeszcze raz. Jeśli to nie pomaga, otwórz tę stronę w Chrome.')}
  go.disabled=false};
+$('na').onclick=()=>NAG.zapytaj();
 ze.onclick=()=>{zero.od();czyt=new Czytnik()};
 
 // --- jeden zestaw min: kliknięcie włącza, drugie wyłącza; zaczepki także klawiszami 1-9, Esc zdejmuje wszystko ---

@@ -4,7 +4,7 @@ Komiksowa Kaja powtarza ruchy Twojej twarzy: obrót i przechył głowy, spojrzen
 
 ## Prywatność
 
-Obraz z kamery zostaje na Twoim urządzeniu. Strona nigdzie go nie wysyła ani nie zapisuje.
+Obraz z kamery zostaje na Twoim urządzeniu. Strona nigdzie go nie wysyła. Zapisuje go tylko wtedy, gdy klikniesz „Nagraj próbę”: powstaje film z Twoją twarzą i Kają obok siebie (bez dźwięku) razem z pomiarami twarzy, a plik trafia na Twój dysk dopiero po kliknięciu „Zapisz plik”.
 
 - Twarz rozpoznaje program działający w Twojej przeglądarce. Po wczytaniu strony działa on także bez internetu.
 - Strona ma wpisaną blokadę połączeń z innymi adresami niż jej własny (Content-Security-Policy w `index.html`).
