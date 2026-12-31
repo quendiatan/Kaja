@@ -10,7 +10,7 @@ function deszcz(T){const c=$('pd'),g=c.getContext('2d'),w=c.width,h=c.height;g.c
 let ost=0,ryt=0;
 function klatka(ms){requestAnimationFrame(klatka);const dt=Math.min(.05,(ms-ost)/1000);ost=ms;if(strum)czytaj(ms,dt);const na=NAK.mina||NAK.dod.size;
  if(strum&&cel)steruj(PT,naloz(cel,dt));else if(na||(PT.tw.kam&&strum)){const T=ms/1000;steruj(PT,naloz(spokoj?NEUTRAL:{...NEUTRAL,ct:Math.sin(T*.6)*11,pi:Math.sin(T*.43)*4,rol:Math.sin(T*.37)*.04},dt),true)}else steruj(PT,null);
- if(!spokoj||strum||na)PT.krok(dt);ryt+=dt;if(ryt<1/31)return;ryt=0;PT.rysuj();deszcz(spokoj?0:ms/1000)}
+ if(!spokoj||strum||na)PT.krok(dt);ryt+=dt;if(ryt<1/45)return;ryt=0;PT.rysuj();deszcz(spokoj?0:ms/1000)}
 
 // --- kamera ---
 function czytaj(ms,dt){if(vi.readyState<2)return;if(vi.currentTime!==ostV){ostV=vi.currentTime;let w;try{w=LM.detectForVideo(vi,ms)}catch(e){console.error(e);wylacz('Rozpoznawanie twarzy przerwało pracę. Odśwież stronę i spróbuj jeszcze raz.');return}
