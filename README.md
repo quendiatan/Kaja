@@ -1,6 +1,6 @@
 # Kaja: ruch z kamery
 
-Komiksowa Kaja powtarza ruchy Twojej twarzy: obrót i przechył głowy, spojrzenie, mruganie, brwi i usta. Do tego jest zestaw min do włączania przyciskami.
+Komiksowa Kaja powtarza ruchy Twojej twarzy: obrót i przechył głowy, spojrzenie, mruganie, brwi i usta, także kształt ust przy mówieniu. Sama rozpoznaje 15 min, na przykład życzliwy uśmiech, chochlika, zdziwienie i smutek. Resztę min włącza się przyciskami.
 
 ## Prywatność
 
