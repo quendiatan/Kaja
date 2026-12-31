@@ -1,0 +1,21 @@
+# Kaja: ruch z kamery
+
+Komiksowa Kaja powtarza ruchy Twojej twarzy: obrót i przechył głowy, spojrzenie, mruganie, brwi i usta. Do tego jest zestaw min do włączania przyciskami.
+
+## Prywatność
+
+Obraz z kamery zostaje na Twoim urządzeniu. Strona nigdzie go nie wysyła ani nie zapisuje.
+
+- Twarz rozpoznaje program działający w Twojej przeglądarce. Po wczytaniu strony działa on także bez internetu.
+- Strona ma wpisaną blokadę połączeń z innymi adresami niż jej własny (Content-Security-Policy w `index.html`).
+- Strona nie używa ciasteczek ani statystyk.
+- Serwer, na którym leży strona, widzi samo jej otwarcie, jak przy każdej stronie w internecie.
+
+## Uruchomienie
+
+Strona działa pod adresem https://quendiatan.github.io/Kaja/ po włączeniu GitHub Pages: Settings, Pages, Branch: main, Save. Otwarcie pliku `index.html` prosto z dysku nie zadziała.
+
+## Cudze części
+
+- Rozpoznawanie twarzy: MediaPipe Tasks Vision 0.10.21, Google, licencja Apache 2.0 (`licencje/`).
+- Czcionka Alegreya, licencja SIL OFL 1.1 (`licencje/`).
