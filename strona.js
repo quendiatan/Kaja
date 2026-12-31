@@ -34,7 +34,7 @@ let swieci='';function swiec(l){const t=l.join();if(t==swieci)return;swieci=t;fo
 const odswiez=()=>guz.forEach((b,m)=>b.setAttribute('aria-pressed',m.przel?NAK.nies:m.d?NAK.dod.has(m):NAK.mina==m));NAK.zmiana=odswiez;
 function przelacz(m){if(m.przel){NAK.nies=!NAK.nies;odswiez();return}m.s=Math.random()<.5?-1:1;if(m.d){NAK.dod.has(m)?NAK.dod.delete(m):NAK.dod.add(m)}else{NAK.mina=NAK.mina==m?null:m;NAK.t=0}odswiez()}
 for(const gr of GRUPY){const d=document.createElement('div'),h=document.createElement('h2');h.textContent=gr.n;d.append(h);if(gr.zywe)d.className='zywe';for(const m of gr.m){const b=document.createElement('button'),k=skroty.indexOf(m);b.textContent=(k<0?'':k+1+'. ')+m.n;if(m.jak){const o=document.createElement('small');o.textContent=m.jak;b.append(o);zywe[m.k]=b}b.disabled=true;b.setAttribute('aria-pressed',false);b.onclick=()=>przelacz(m);guz.set(m,b);d.append(b)}mi.append(d)}
-if(spokoj)NAK.nies=false;odswiez();
+odswiez();
 const gotowe=()=>!guz.get(skroty[0]).disabled;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!gotowe())return;if(e.key=='Escape'){NAK.mina=null;NAK.dod.clear();odswiez()}else if(!e.repeat&&e.key>='1'&&e.key<='9')przelacz(skroty[e.key-1])});
 
