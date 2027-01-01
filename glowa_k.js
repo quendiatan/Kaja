@@ -4,7 +4,7 @@
 // Rysunki uniesionej głowy leżą razem w glowa_gora.txt i czekają w pamięci spakowane; rozpakowane są tylko te, które są akurat blisko.
 const GP={},GO=new Map(),GU=[0,1/6,1/3,.5,2/3,5/6,1,4/3,5/3,2],PF={};
 const nazG=(i,j,lew)=>'u'+j+(lew&&i<2?'m':'k')+String(i*5).padStart(2,'0'),nazK=(i,lew)=>lew&&i<4?'m'+i:'k'+String(i).padStart(2,'0'),nazP=(i,j,lew)=>'p'+j+(lew&&i<2?'m':'k')+String(i*5).padStart(2,'0');
-function dajG(n){let o=GO.get(n);if(o){GO.delete(n);GO.set(n,o);return o.b}if(!GP[n])return null;o={b:null};GO.set(n,o);createImageBitmap(GP[n],{premultiplyAlpha:'premultiply'}).then(b=>{o.b=b;if(GO.get(n)!==o)b.close()});if(GO.size>40){const[a,x]=GO.entries().next().value;GO.delete(a);x.b&&x.b.close()}return null}
+function dajG(n){let o=GO.get(n);if(o){GO.delete(n);GO.set(n,o);return o.b}if(!GP[n])return null;o={b:null};GO.set(n,o);createImageBitmap(GP[n],{premultiplyAlpha:'premultiply'}).then(b=>{o.b=b;if(GO.get(n)!==o)b.close()});if(GO.size>110){const[a,x]=GO.entries().next().value;GO.delete(a);x.b&&x.b.close()}return null}
 async function wczytajPrzejscia(){const[n,d]=(await(await fetch('przejscia.txt')).text()).split('\n'),z=Uint8Array.from(atob(d),c=>c.charCodeAt(0)),r=new Int8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),w=75,h=69,m=w*h;
  n.split(' ').forEach((k,q)=>{const f=new Int8Array(m*2);for(let c=0;c<2;c++)for(let y=0;y<h;y++){let v=0;for(let x=0;x<w;x++){v=(v+r[(q*2+c)*m+y*w+x])<<24>>24;f[(y*w+x)*2+c]=v}}PF[k]=f})}
 // składa głowę dla dowolnego obrotu a i uniesienia u
@@ -24,23 +24,32 @@ const PLY={ost:null,gw:0,gt:0,sr:0,sk:1,
    o=mix(a,b,W);}`));
   g.linkProgram(p);g.useProgram(p);this.u=n=>g.getUniformLocation(p,n);['A','B','C','D','FA','FC','P','Q'].forEach((n,i)=>g.uniform1i(this.u(n),i));this.ut=this.u('t');this.ud=this.u('dol');this.ug=this.u('gw');
   g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);const l=g.getAttribLocation(p,'q');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);g.pixelStorei(g.UNPACK_ALIGNMENT,1);return true},
- // obraz albo pole przejścia jako tekstura; w pamięci karty zostaje 36 ostatnich
+ // obraz albo pole przejścia jako tekstura; w pamięci karty zostaje 90 ostatnich
  tex(i,n,im){const g=this.g;g.activeTexture(g.TEXTURE0+i);let x=this.t.get(n);if(x){this.t.delete(n);this.t.set(n,x);g.bindTexture(g.TEXTURE_2D,x);return}x=g.createTexture();this.t.set(n,x);g.bindTexture(g.TEXTURE_2D,x);const f=im instanceof Int8Array;
   if(f)g.texImage2D(g.TEXTURE_2D,0,g.RG8_SNORM,75,69,0,g.RG,g.BYTE,im);else{g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!(im instanceof ImageBitmap));g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.generateMipmap(g.TEXTURE_2D)}
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,f?g.LINEAR:g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
-  if(this.t.size>36){const[a,y]=this.t.entries().next().value;this.t.delete(a);g.deleteTexture(y)}},
+  if(this.t.size>90){const[a,y]=this.t.entries().next().value;this.t.delete(a);g.deleteTexture(y)}},
  // które rysunki są potrzebne; null, gdy któryś się jeszcze rozpakowuje
  plan(a,u,lew){const i5=Math.min(17,Math.floor(a/5)),t5=a/5-i5;let j=0;while(j<8&&GU[j+1]<=u)j++;const s=u>0?cl((u-GU[j])/(GU[j+1]-GU[j])):0,R={lew,s,t5,j},G=[];
   if(!j){const i=Math.min(35,Math.floor(a/2.5));R.ta=a/2.5-i;R.lo=[nazK(i,lew),nazK(i+1,lew),nazK(i,lew)];R.dol=1}else{R.ta=t5;R.lo=[nazG(i5,j,lew),nazG(i5+1,j,lew),nazG(i5,j,lew)];G.push(...R.lo.slice(0,2))}
   // z góry rozpakowuje też sąsiadów, dopiero potem sprawdza, czy to, co potrzebne, już jest
   const hi=[nazG(i5,j+1,lew),nazG(i5+1,j+1,lew),nazG(i5,j+1,lew)];R.hi=hi;R.p=[nazP(i5,j,lew),nazP(i5+1,j,lew)];R.g=s>0||(!j&&this.gw>0);if(R.g)G.push(hi[0],hi[1]);
+  // cały słupek wysokości dla obecnego obrotu czeka gotowy, także gdy głowa jest w dole: nagłe uniesienie nie może czekać na rozpakowanie
+  {let n=0;for(const x of[0,1,-1,2])for(let y=1;y<10;y++)if(i5+x>=0&&i5+x<19){const m=nazG(i5+x,y,lew);if(GO.has(m)){if(x>=0&&x<2)dajG(m)}else if(n<3){n++;dajG(m)}}}
   if(u>0||this.blisko)for(const[x,y]of[[-1,0],[2,0],[0,1],[1,1],[0,2],[1,2],[0,-1],[1,-1]])if(j+y>0&&j+y<10&&i5+x>=0&&i5+x<19)dajG(nazG(i5+x,j+y,lew));
   // druga strona głowy przy patrzeniu na wprost i druga strona przeskoku na profil też czekają gotowe
   if(u>0||this.blisko)for(const y of[0,1])if(j+y)for(const i of a<8?[0,1]:a>32&&a<45?[14,15]:a>=70&&a<76?[8,9]:[])dajG(nazG(i,j+y,a<8?!lew:lew));
   let ok=true;for(const n of G)if(!dajG(n))ok=false;if(!ok&&!j){R.g=false;this.gw=0;ok=true}return ok?R:null},
  // zwraca {c,a,u,w}: płótno 600 x 552, kąt i uniesienie, które naprawdę widać, i ile w nim rysunku uniesionej głowy
- rysuj(a,u,lew,w,h){if(!this.c&&!this.start())return null;let R=this.plan(a,u,lew),z={a,u,lew};if(!R&&this.ost){z=this.ost;R=this.plan(z.a,z.u,z.lew)}if(!R){z={a,u:0,lew};R=this.plan(a,0,lew)}this.ost=z;
+ rysuj(a,u,lew,w,h){if(!this.c&&!this.start())return null;// po chwili bez gotowego rysunku głowa dogania cel szybko, ale bez skoku
+  if(this.spoz&&this.ost&&lew==this.ost.lew){const d=u-this.ost.u;if(Math.abs(d)>.3)u=this.ost.u+Math.sign(d)*.3;else this.spoz=false}
+  let R=this.plan(a,u,lew),z={a,u,lew};
+  // gdy brakuje rysunku, pokazuje najbliższą gotową wysokość, zamiast stać w miejscu
+  if(!R&&this.ost&&lew==this.ost.lew)for(let i=5;i>=0&&!R;i--){const v=lerp(this.ost.u,u,i/6);R=this.plan(a,v,lew);if(R){z={a,u:v,lew};this.spoz=true}}
+  if(!R&&this.ost){this.spoz=true;z=this.ost;R=this.plan(z.a,z.u,z.lew)}if(!R){z={a,u:0,lew};R=this.plan(a,0,lew)}this.ost=z;
   const g=this.g,c=this.c;if(c.width!=w||c.height!=h){c.width=w;c.height=h}g.viewport(0,0,w,h);const ob=(i,n)=>this.tex(i,n,KL[n]||dajG(n)),po=(i,n)=>this.tex(i,'~'+n,PF[n]||PF0);
+  // jeden rysunek na klatkę trafia na kartę graficzną z wyprzedzeniem
+  {const i=Math.min(17,Math.floor(z.a/5));for(const y of[1,2,3,4,5,6,7,8,9]){let n=nazG(i,y,lew);if(this.t.has(n))n=nazG(i+1,y,lew);if(!this.t.has(n)&&GO.get(n)?.b){this.tex(7,n,GO.get(n).b);break}}}
   ob(0,R.lo[0]);ob(1,R.lo[1]);po(4,R.lo[2]);if(R.g){ob(2,R.hi[0]);ob(3,R.hi[1]);po(5,R.hi[2])}else for(const i of[2,3,5])po(i,R.lo[2]);po(6,R.p[0]);po(7,R.p[1]);
   g.uniform4f(this.ut,R.ta,R.s,R.t5,R.t5);g.uniform1f(this.ud,R.j?0:1);const gw=R.g?this.gw:0;g.uniform1f(this.ug,gw);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4);return{c,a:z.a,u:z.u,lew:z.lew,w:R.j?1:gw}},
  // Pierwszy rysunek uniesionej głowy ma własny nos. Zamiana jest krótka i ma zapas, żeby przy głowie prawie prosto nie było widać dwóch nosów naraz.
@@ -93,6 +102,10 @@ Twarz.prototype.ustaK=function(g,M,p){const s=M.s,pu=cl(p.pu||0),ml=p.mcl,mr=p.m
  if(pu>.05||pr>.55){const a=Math.max(pu,(pr-.55)*1.1),w=Math.min(1,.3+wr/wl);for(const[x,y,d,q]of[[lx,ly,-1,1],[rx,ry,1,w]]){g.strokeStyle=`rgba(70,34,30,${.72*a})`;g.lineWidth=2*s;g.beginPath();g.moveTo(x+d*3*s*q,y-4.5*s);g.quadraticCurveTo(x+d*6.5*s*q,y-.5*s,x+d*3*s*q,y+4.5*s);g.stroke()}
   g.strokeStyle=`rgba(80,38,34,${.55*a})`;g.lineWidth=2*s;g.beginPath();g.moveTo(cx-11*s,c+dn+13*s);g.quadraticCurveTo(cx,c+dn+(9-2*pu)*s,cx+11*s,c+dn+13*s);g.stroke()}
  for(const[v,x,y,d]of[[ml,lx,ly,-1],[mr,rx,ry,1]])if(v>.45&&pu<.4){const n=lerp(7,3.6,zy);g.strokeStyle=`rgba(60,28,26,${cl((v-.45)*1.6)*lerp(.85,.5,zy)})`;g.lineWidth=2.2*s;g.beginPath();g.moveTo(x+d*lerp(5,3,zy)*s,y-n*s);g.quadraticCurveTo(x+d*lerp(10,6,zy)*s,y,x+d*lerp(6,3,zy)*s,y+n*s);g.stroke()}};
+// „hehe”: sam koniec języka wysuwa się z boku ust. b: ile i w którą stronę
+Twarz.prototype.jezyczek=function(g,U,Z,dU,b){const[a,d,c]=Z?Z.m:U.us,s=Math.sign(b),j=cl(Math.abs(b)),r=s>0?d:a,x=lerp(c,r,.62),sz=Math.min(1,.35+Math.abs(r-c)/50),y=(Z?Z.m[4]:407.5)-.5-2.5*Math.min(1,Math.abs(this.lt));
+ g.save();g.translate(x,y);g.rotate(-s*.34);g.scale(s*sz,1);const w=10.5,L=3+17*j;g.beginPath();g.moveTo(-w,-1);g.bezierCurveTo(-w*1.08,L*.55,-w*.85,L,0,L);g.bezierCurveTo(w*.95,L,w*1.15,L*.5,w,-2);g.quadraticCurveTo(0,2.5,-w,-1);g.closePath();g.fillStyle='#dd8a82';g.fill();g.save();g.clip();g.fillStyle='rgba(74,23,28,.3)';g.fillRect(-w*1.3,-4,w*2.6,7.5);g.fillStyle='rgba(252,206,196,.8)';g.beginPath();g.ellipse(-w*.38,L*.66,w*.16,L*.13,.2,0,7);g.fill();g.restore();
+ g.strokeStyle='#241013';g.lineWidth=2.5;g.beginPath();g.moveTo(-w,-1);g.bezierCurveTo(-w*1.08,L*.55,-w*.85,L,0,L);g.bezierCurveTo(w*.95,L,w*1.15,L*.5,w,-2);g.stroke();g.lineWidth=3;g.beginPath();g.moveTo(-w-1.5,-1);g.quadraticCurveTo(0,2.5,w+1.5,-2);g.stroke();if(j>.5){g.strokeStyle='rgba(130,48,48,.5)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,3.5);g.lineTo(.6,L*.62);g.stroke()}g.restore()};
 const LW=document.createElement('canvas');
 // rysuje fn z przezroczystością a (całość naraz, bez prześwitów między kreskami)
 function warstwa(g,a,fn){if(a<=.01)return;if(a>=.99){fn(g);return}const c=g.canvas,q=LW.getContext('2d');if(LW.width!=c.width||LW.height!=c.height){LW.width=c.width;LW.height=c.height}q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(g.getTransform());q.lineCap=q.lineJoin='round';fn(q);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=a;g.drawImage(LW,0,0);g.restore()}
@@ -144,6 +157,7 @@ Twarz.prototype.glowaK=function(f,lew,sc,W){const c=this.cK||(this.cK=document.c
  {const v=prog((q.biL+q.biR)/2,.4,.95)*(1-pas(f,2,3.4));if(v>.03){const x=(U.bl[1]+U.da[1])/2+(Z?(Z.o[0]+Z.d[0])/2-(U.bl[0]+U.bl[1]+U.da[0]+U.da[1])/4:0),y=258+dY+(Z?Z.bdi*.6:0);g.strokeStyle=`rgba(60,28,26,${.8*v})`;g.lineWidth=2.4;for(const[d,h]of[[-1,13],[1,10]]){g.beginPath();g.moveTo(x+d*8,y);g.quadraticCurveTo(x+d*3.5,y+h*.5,x+d*5.5,y+h);g.stroke()}}}
  // usta
  const fp=pas(f,6.3,6.8);const la=this.lt>.02&&CIAG[this.lan]?k>16?1:cl(this.lt/.16):0;warstwa(g,1-fp,g=>{const[a,b,x]=Z?Z.m:U.us;if(la<1)this.ustaK(g,Z?{l:[a,Z.m[3]+.5],r:[b,Z.m[3]-.5],cx:x,cy:Z.m[4],up:10.5+1.5*Z.u,dn:15-1.5*Z.u,s:.88}:{l:[a,410],r:[b,409],cx:x,cy:407.5,up:10.5,dn:15,s:.88},pu);if(la>0){g.save();if(Z){g.translate(Z.m[2]-U.us[2],dU)}g.globalAlpha*=la;if((this.zm??1)<1&&this.st&&CIAG[this.st.lan])miks(g,this.zm,g=>this.usmiech(g,f*4,U,lew,this.st),g=>this.usmiech(g,f*4,U,lew));else this.usmiech(g,f*4,U,lew);g.restore()}});
+ if(Math.abs(q.jb)>.04&&fp<.5)this.jezyczek(g,U,Z,dU,q.jb*znak);
  warstwa(g,fp,g=>{if(Z){const x0=U.K+1;g.translate(Z.m[1]+4,(Z.m[3]+Z.m[4])/2);g.rotate(-.12*Math.min(1,Z.u)-.2*Math.max(0,Z.u-1));g.translate(-x0,-407)}const x=U.K+1,mo=pu.mo*8;if(mo>1||pu.ug>.2||pu.mp>.3){g.fillStyle=SK;g.beginPath();g.moveTo(x-26,388);g.lineTo(x-5,388);g.lineTo(x-5,404);g.lineTo(x-13,417);g.lineTo(x-22,428);g.lineTo(x-34,428);g.fill()}g.save();g.beginPath();g.rect(-270,0,x+270-1,700);g.clip();g.translate(x-199*2.1,407-184.2*2.1);g.scale(2.1,2.1);this.ustaP(g,{...pu,mc:cl(pu.mc,-1,1)});g.restore();if(q.jez>.05){const j=q.jez,y=409;g.fillStyle='#d8837b';g.strokeStyle=T;g.lineWidth=2.4;g.beginPath();g.moveTo(x-24,y-1);g.quadraticCurveTo(x-6,y-4,x+3+9*j,y+3);g.bezierCurveTo(x+7+12*j,y+9*j+3,x+4+10*j,y+20*j+3,x-3+4*j,y+17*j+3);g.quadraticCurveTo(x-10,y+7,x-24,y+4);g.closePath();g.fill();g.stroke()}});
  // grzywka zsuwa się na oczy
  const gr=q.gr*prog(-(this.pi||0),0,7);if(gr>.03){const z=gr,s=1+.74*z,G0=tab(GZ.map(a=>a[0]),f),G1=tab(GZ.map(a=>a[1]),f),sw=Math.sin(this.T*1.6)*1.5*z;g.save();g.translate(G0+(Z?Z.o[0]-(U.bl[0]+U.bl[1])/2:0),170+dY);g.transform(1,0,sw/(100*s),s,0,0);g.drawImage(KL['g'+(lew&&k<4?'m':'k')+k],-24,0,G1+48,115);g.restore()}
@@ -157,14 +171,16 @@ Twarz.prototype.glowaK=function(f,lew,sc,W){const c=this.cK||(this.cK=document.c
 // Ciało i włosy. Ramiona idą za głową z opóźnieniem i lekko ją przeważają, końcówki włosów doganiają ją na sprężynie.
 // RUCH.cialo=false przywraca nieruchome ramiona.
 const RUCH={cialo:true},sprez=(o,cel,k,c,dt)=>{for(let i=0;i<2;i++){o.v+=((cel-o.x)*k-o.v*c)*dt/2;o.x+=o.v*dt/2}return o.x};
-Portret.prototype.cialo=function(c,dt){const t=this.tw,q=t.q,B=this.B??={k:{x:0,v:0},o:{x:0,v:0},hx:{x:0,v:0},hy:{x:0,v:0},ct:0},w=RUCH.cialo?1:0;
+Portret.prototype.cialo=function(c,dt){const t=this.tw,q=t.q,B=this.B??={k:{x:0,v:0},o:{x:0,v:0},hx:{x:0,v:0},hy:{x:0,v:0},sz:{x:0,v:0},ct:0,L:0,P:0},w=RUCH.cialo?1:0;
  B.ct+=(cl(c.ct,-80,80)-B.ct)*(1-Math.exp(-dt*9));
  // k: przechył tułowia, o: obrót klatki piersiowej
- sprez(B.k,w*(q.cx*.55/263+t.rol*.24),75,13,dt);sprez(B.o,w*cl(B.ct/80,-1,1)*.62,48,11,dt);
+ sprez(B.k,w*(q.cx*.55/263+t.rol*.3+(w&&DLON.wl?(DLON.ra.L-DLON.ra.P)*.0035:0)),70,10.5,dt);sprez(B.o,w*cl(B.ct/80,-1,1)*.85,46,10,dt);
  B.dx=w*q.cx*.45;B.dy=w*(q.cy*-1-Math.min(0,t.pi)*.22);
  const gx=B.dx+263*B.k.x+27*B.o.x+B.ct*1.5+t.rol*110,gy=B.dy-t.pi*1.6;if(!w||!B.jest){B.hx.x=gx;B.hy.x=gy;B.hx.v=B.hy.v=0;B.jest=true}
- sprez(B.hx,gx,95,6.5,dt);sprez(B.hy,gy,120,8,dt);B.lx=w*(.03*Math.tanh((B.hx.x-gx)*.0016/.03)-.05*t.rol);B.ly=w*.014*Math.tanh((B.hy.x-gy)*.0012/.014);B.zm=w?q.zm:1};
-Portret.prototype.krokK=function(dt){this.T+=dt;const t=this.tw,c=t.kam.c;t.zKamery(dt);
+ sprez(B.hx,gx,95,6.5,dt);sprez(B.hy,gy,120,8,dt);B.lx=w*(.03*Math.tanh((B.hx.x-gx)*.0016/.03)-.05*t.rol);B.ly=w*.014*Math.tanh((B.hy.x-gy)*.0012/.014);B.zm=(w?q.zm:1)*(1-.2*DLON.kadr);
+ // barki z Twojej sylwetki, a sznurki i dół płaszcza kołyszą się za tułowiem
+ B.L=w*DLON.ra.L;B.P=w*DLON.ra.P;const bx=B.dx+263*B.k.x+20*B.o.x-(B.L-B.P)*.3;if(!B.js){B.sz.x=bx;B.js=1}sprez(B.sz,bx,60,4.2,dt);B.sw=w*.02*Math.tanh((B.sz.x-bx)*.0024/.02);B.dol=w*.016*Math.tanh((B.sz.x-bx)*.0011/.016)};
+Portret.prototype.krokK=function(dt){this.T+=dt;const t=this.tw,c=t.kam.c;t.zKamery(dt);DLON.krok(dt);
  // mały ruch idzie miękko, duży szybko dogania głowę; nigdy nie przeskakuje
  const goni=(x,cel,s)=>x+(cel-x)*(1-Math.exp(-dt*(7+Math.abs(cel-x)*s)));this.obrot(c.ct,goni);t.pi=goni(t.pi||0,cl(c.pi,-24,24),.7);PLY.krok(wysG(t.pi),dt);t.rol=goni((t.rol||0)*57.3,c.rol*57.3,.6)/57.3;this.cialo(c,dt)};
 // Między 42 a 70 stopni nie ma ładnego rysunku: drugie oko już zniknęło, a policzek po tamtej stronie jeszcze widać. Kaja ma więc
@@ -176,14 +192,16 @@ Portret.prototype.obrot=function(ct,goni){const a=Math.abs(ct),z=Math.sign(ct)||
 // uniesienie głowy: 0 na wprost, 1 lekko, 2 mocno
 const wysG=p=>p<=0?0:p<11?p/11:1+(p-11)/13;
 Portret.prototype.rysujK=function(){const g=this.g,W=this.cv.width,H=this.cv.height,t=this.tw,od=Math.sin(this.T*1.5)*1.3,z=.476,si=Math.sin(Math.min(0,t.pi)*Math.PI/180);g.viewport(0,0,W,H);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);this.s=H/336;this.Y=H*1.015;this.sm=0;this.X=W*(.5-.03*Math.sin(this.th*Math.PI/180));PLY.blisko=t.pi>-4;
- const s0=this.s,B=this.B||{k:{x:0},o:{x:0},dx:0,dy:0,lx:0,ly:0,zm:1};this.s*=B.zm;this.Y+=150*(this.s-s0);
+ const s0=this.s,B=this.B||{k:{x:0},o:{x:0},dx:0,dy:0,lx:0,ly:0,zm:1,L:0,P:0,sw:0,dol:0};this.s*=B.zm;this.Y+=150*(this.s-s0);
  const sc=cl(s0*.476,.5,1.6),t0=performance.now(),G=PLY.rysuj(Math.abs(this.th),wysG(t.pi),this.th<0,Math.ceil(600*sc*PLY.sk),Math.ceil(552*sc*PLY.sk)),a=G.a,u=a/10,lew=G.lew,f=lew?-1:1;
  const c=t.glowaK(u,lew,sc,G),ax=(270-44*pas(a,25,75))*z,kx=B.k.x,nx=B.dx+263*Math.sin(kx)+27*B.o.x,ny=B.dy+263*(1-Math.cos(kx)),y0=ny-104-482*z-Math.min(0,si)*5+t.q.hy*20+od*.6,x=nx+(lew?-(600*z-ax):-ax),J=lew?[1,0,-1,1]:null,rot=t.rol+Math.sin(this.T*.8)*.005,op={A:J,kul:[0,si*150/672,1,lew?.55:.45]};
  {const P=[[0,.27,.64],[15,.28,.66],[30,.31,.7],[42,.4,.71],[80,.48,.97],[95,.48,.97]],i=Math.max(0,P.findIndex(r=>r[0]>a)-1),k=(a-P[i][0])/(P[i+1][0]-P[i][0]),l=lerp(P[i][1],P[i+1][1],k),r=lerp(P[i][2],P[i+1][2],k);op.wl=[B.lx,B.ly,lew?1-r:l,lew?1-l:r]}
- const tul=n=>this.quad(n,-276.6+B.dx,-165.8+B.dy+od-t.q.hy*6,547,454,kx,B.dx,160+B.dy,{wa:[B.o.x,0],he:[.5,.28,.5,.45]});
+ const tul=n=>this.quad(n,-276.6+B.dx,-165.8+B.dy+od-t.q.hy*6,547,454,kx,B.dx,160+B.dy,{wa:[B.o.x,0],he:[.5,.28,.5,.45],ra:n=='d_przod'?[B.L/454,B.P/454,B.sw,B.dol]:null});
  this.wgraj(c,0,this.tx.zywa);const gl=()=>this.quad('zywa',x,y0,600*z,672*z,rot,nx,ny-103,op);
  tul('d_tyl');gl();tul('d_przod');
  // broda przed kołnierzem
  const U=ujF(u),e=c.width/600,g2=c.getContext('2d'),bok=pas(u,0,1),pr=pas(u,4,5.5);g2.save();g2.setTransform(e,0,0,e,270*e,0);g2.globalCompositeOperation='destination-in';g2.fillStyle='#000';g2.beginPath();[[-270,0],[330,0],[330,440],[lerp(82,U.K-8,bok),422],[lerp(40,U.m*.62+38,bok),459],[U.m*.62+8*bok,474],[lerp(lerp(-40,U.m*.62-22,bok),62,pr),lerp(460,457,pr)],[lerp(lerp(-82,U.bl[0]-4,bok),42,pr),lerp(425,441,pr)],[lerp(lerp(-90,U.bl[0]-40,bok),20,pr),lerp(440,426,pr)],[-270,440]].forEach(([x,y])=>g2.lineTo(x,G.u&&x>-90&&x<200&&y>423?Math.max(423,y-50*G.u):y));g2.fill();g2.restore();this.wgraj(c,0,this.tx.zywa);gl();
+ // dłonie leżą przed wszystkim
+ {const C=this.cD||(this.cD=document.createElement('canvas'));if(DLON.wl&&Object.values(DLON.r).some(h=>h.v>.01)){if(C.width!=W||C.height!=H){C.width=W;C.height=H}const q=C.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(this.s,0,0,this.s,this.X,this.Y);DLON.rysuj(q,nx,ny);this.tx.dl=this.wgraj(C,0,this.tx.dl);this.quad('dl',-this.X/this.s,-this.Y/this.s,W/this.s,H/this.s,0,0,0,{})}}
  // na słabym komputerze głowa składa się w mniejszym rozmiarze, żeby ruch dalej był płynny
  PLY.sr+=(performance.now()-t0-PLY.sr)*.05;if(PLY.sr>15&&PLY.sk>.6){PLY.sk-=.1;PLY.sr=8}};

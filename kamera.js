@@ -13,7 +13,7 @@ function pomiar(m,b,l,t){const g=n=>b[n]||0,r={};for(const n of['eyeBlink','eyeW
  const gap=dl(od(13,14))/E,dw=dl(od(14,17))/E;
  // szyja, a nie środek twarzy: sam obrót i przechył głowy nie udają wtedy przesunięcia ciała. Centymetry, x jak w lustrze, od: odległość od kamery
  const sz=i=>m[12+i]-11*m[4+i]-7*m[8+i];
- return{...r,cx:-sz(0),cy:sz(1),od:-(sz(2)+m[14])/2,gap,dw,gw:dl(od(0,13))/E,bg,jz:t?jezykZ(t,gap,dw,b):0,szer:dl(od(61,291))/E,kL:wys(291),kR:wys(61),yaw:-Math.atan2(m[8],m[10])*deg,pitch:Math.asin(cl(m[9],-1,1))*deg,rol:-Math.atan2(m[4],m[5]),
+ return{...r,cx:-sz(0),cy:sz(1),od:-(sz(2)+m[14])/2,gap,dw,gw:dl(od(0,13))/E,bg,...(t?jezykZ(t,gap,dw,b):{jz:0,jx:0}),szer:dl(od(61,291))/E,kL:wys(291),kR:wys(61),yaw:-Math.atan2(m[8],m[10])*deg,pitch:Math.asin(cl(m[9],-1,1))*deg,rol:-Math.atan2(m[4],m[5]),
  lookL:g('eyeLookInLeft')-g('eyeLookOutLeft'),lookR:g('eyeLookOutRight')-g('eyeLookInRight'),
  ...szpara(l,E),bw:(wyb(l,55,133,y)+wyb(l,285,362,y))/2/Y/E,br:dl(od(107,336))/E,gy:(g('eyeLookDownLeft')+g('eyeLookDownRight')-g('eyeLookUpLeft')-g('eyeLookUpRight'))/2,bok:g('mouthRight')-g('mouthLeft')}}
 // jak szeroko otwarte są oczy (e) i jak szerokie są na obrazie (w); prawdziwa odległość powiek mówi o wiele więcej niż gotowe „mrugnięcie” od 0 do 1
@@ -26,11 +26,14 @@ const PUNKTY=[0,17,55,285,107,336,10,13,14,61,152,291,...OCZY.L,...OCZY.R],punkt
 // a język daje jasny, czerwony pas od górnej wargi aż po dolną. Wycinek istnieje tylko w pamięci, przez ułamek sekundy.
 let LATA=null;function lata(im,l,w,h){const g=LATA??=new OffscreenCanvas(40,48).getContext('2d',{willReadFrequently:true}),a=l[33],b=l[263],q=l[13],dx=(b.x-a.x)*w,dy=(b.y-a.y)*h,k=40/Math.hypot(dx,dy,(b.z-a.z)*w);
  g.setTransform(1,0,0,1,0,0);g.fillRect(0,0,40,48);g.translate(20,10);g.scale(k,k);g.rotate(-Math.atan2(dy,dx));g.translate(-q.x*w,-q.y*h);g.imageSmoothingQuality='high';g.drawImage(im,0,0);return g.getImageData(0,0,40,48).data}
-function jezykZ(t,gap,dw,b){const sm=((b.mouthSmileLeft||0)+(b.mouthSmileRight||0))/2,jo=b.jawOpen||0;if(gap<.11||jo<.08||b.mouthPucker>.4)return 0;const n=t.length/1920,V=[],C=[],kon=Math.min(48,Math.max(14,Math.round(10+(gap+dw*.5)*40)));
+function jezykZ(t,gap,dw,b){const sm=((b.mouthSmileLeft||0)+(b.mouthSmileRight||0))/2,jo=b.jawOpen||0;if(gap<.11||jo<.08||b.mouthPucker>.4)return{jz:0,jx:0};const n=t.length/1920,V=[],C=[],kon=Math.min(48,Math.max(14,Math.round(10+(gap+dw*.5)*40)));
  for(let y=12;y<kon;y++){let r=0,g=0,u=0;for(let x=15;x<25;x++){const i=(y*40+x)*n;r+=t[i]/10;g+=t[i+1]/10;u+=t[i+2]/10}V.push(r);C.push((r-g)/(r+g+u+30))}
  const S=[...V].sort((a,b)=>a-b),jas=Math.min(...V)/S[Math.round((S.length-1)*.8)],cz=Math.min(...C.slice(V.length/3|0))/Math.max(.02,...C);
  // przy szerokim uśmiechu i śmiechu język bywa widać w środku, więc wtedy musi być naprawdę wyraźny
- return prog(jas,.6,.74)*prog(cz,.44,.58)*prog(gap,.11,.15)*prog(jo,.09,.16)*Math.max(1-prog(sm,.25,.4),prog(jo,.17,.23)*prog(gap,.24,.29)*prog(jas,.74,.84))}
+ const jz=prog(jas,.6,.74)*prog(cz,.44,.58)*prog(gap,.11,.15)*prog(jo,.09,.16)*Math.max(1-prog(sm,.25,.4),prog(jo,.17,.23)*prog(gap,.24,.29)*prog(jas,.74,.84),JEZ_US*prog(jas,.84,.94)*prog(cz,.6,.75)*prog(gap,.13,.17));
+ // po której stronie ust leży język: środek jasnej czerwieni na wysokości dolnej wargi, -1 do 1, jak w lustrze
+ let s=0,m=0;for(let y=Math.max(12,kon-7);y<kon;y++)for(let x=9;x<31;x++){const i=(y*40+x)*n,w=Math.max(0,t[i]-t[i+1]-18)*t[i];s+=w;m+=w*(x-19.5)}return{jz,jx:s?cl(-m/s/3.2,-1,1):0}}
+const JEZ_US=1;
 
 // Punkt zero: środkowa wartość z pierwszych klatek, bo kamera zwykle patrzy trochę z góry, a każda twarz w spoczynku jest inna.
 const POZA=new Set(['yaw','pitch','rol','lookL','lookR','gy','bok','szer','kL','kR','eL','eR','wL','wR','bw','br','dw','gw','bg','cx','cy','od']),GORA={eyeSquintL:.75,eyeSquintR:.75,browDownL:.7,browDownR:.7,mouthSmileL:.2,mouthSmileR:.2,gap:.03};
@@ -111,6 +114,7 @@ const Z_KAMERY={
  ukos:{n:'Zerka z ukosa',jak:'popatrz mocno w bok',p:{...obie('look',.95),...obie('o',.6),byR:.45,biL:.25,mcR:.15}},
  oczko:{n:'Oczko',jak:'mrugnij jednym okiem',p:{oR:0,oL:.85,byL:.3,byR:-.1,mcR:.75,mcL:.35,zy:.6,ru:.3}},
  zaduma:{n:'Zaduma',jak:'zamknij oczy na chwilę',p:{...obie('o',0),...obie('by',.15),...obie('bi',-.35),...obie('mc',.3),zy:.8,ru:.25}},
+ hehe:{n:'Hehe',jak:'uśmiechnij się i wystaw język',p:{lan:'S',lt:1.8,jb:1,...obie('mc',.6),...obie('o',.66),...obie('dl',.3),...obie('by',.2),ru:.35,zy:1}},
  wystawia:{n:'Wystawia język',jak:'wystaw język i przytrzymaj',p:{jez:1,mo:.45,...obie('mc',.45),...obie('o',.8),...obie('by',.2)}},
  przygryza:{n:'Przygryza wargę',jak:'wciągnij dolną wargę pod zęby',p:{lan:'T',lt:1,...obie('o',.66),...obie('by',.1),...obie('bi',-.45),...obie('look',-.35),gy:.15,ru:.25}},
  skrzywiona:{n:'Krzywi się',jak:'odsuń rozchylone usta w bok',p:{lan:'W',lt:1,...obie('o',.6),byR:.35,biL:.2,...obie('look',.5),...obie('dl',.2)}},
@@ -273,12 +277,14 @@ function cele(p,z,R=new Czytnik(),dt=.033){const o=(k,s=1)=>Math.max(0,p[k]-z[k]
  for(const s of'LR'){c['o'+s]=Math.min(c['o'+s],lerp(1.35,.95,moc));c['by'+s]=Math.min(c['by'+s],lerp(1.25,.5,moc))}c.usm=us;c.moc=moc;c.mowa=mowa;
  // język: musi się utrzymać przez chwilę, żeby Kaja nie wystawiała go przy mówieniu; wtedy usta rysuje portret, a nie ciąg uśmiechów
  R.jt=p.jz>(R.jt>.13?.25:.5)?Math.min((R.jt||0)+dt,.4):Math.max(0,Math.min(R.jt||0,.3)-dt);X.wystawia=R.poz('wystawia',(R.jt>.13?1:0)*(1-prog(mowa,.6,.9)),.04,.05);
+ // „hehe”: język przy uśmiechu albo przesunięty w bok ust. Wtedy wychodzi sam koniuszek, po tej stronie, po której masz język albo wyżej uniesiony kącik
+ {const t=prog(us,.15,.4);if(R.jt<.05)R.jh=0;else R.jh=Math.max(R.jh||0,t,prog(Math.abs(p.jx||0),.35,.7));const w=X.wystawia*(R.jh||0);X.hehe=R.poz('hehe',w,.03,.06);if(X.wystawia<.1)R.js=0;R.js||=Math.abs(p.jx||0)>.3?Math.sign(p.jx):Math.abs(A)>.08?(A>0?-1:1):R.jo||1;R.jo=R.js;c.jb=R.js*X.hehe;if(X.hehe>.02){const v=X.hehe;X.wystawia*=1-v;if(v>.4){c.lan=L=='F'||L=='D'?L:'S';c.lt=Math.max(L==c.lan?c.lt:0,1.8*v)}c.mo*=1-v;c.zb*=1-v}}
  {const w=X.wystawia;c.jez=w;if(w>.02){c.mo=lerp(c.mo,cl(c.mo,.35,.6),w);c.sz=lerp(c.sz,0,w);c.zb*=1-w;c.dz*=1-w;c.mp*=1-w}}
  // siła odcieni na liście
  R.X=X;R.widac=Object.keys(X).filter(k=>X[k]>.45);return c}
 
-const TEMPO={oL:32,oR:32,mo:34,sz:28,fw:28,mp:24,zb:20,mcL:12,mcR:12,zy:9,kl:14,byL:11,byR:11,biL:11,biR:11,lookL:22,lookR:22,gy:20,wes:200,ru:4,lza:5,pot:6,dz:18,gr:6,hy:9,jez:18,cx:8,cy:8,zm:6};
-const NEUTRAL={ct:0,pi:0,rol:0,oL:.72,oR:.72,dlL:0,dlR:0,byL:0,byR:0,biL:0,biR:0,lookL:0,lookR:0,gy:0,mcL:0,mcR:0,mo:0,mp:0,ug:0,dz:0,ux:0,zb:0,nos:0,wes:0,ru:0,zr:1,lza:0,pot:0,jez:0,gr:0,hy:0,sz:0,zy:0,kl:0,fw:0,pu:0,cx:0,cy:0,zm:1};
+const TEMPO={oL:32,oR:32,mo:34,sz:28,fw:28,mp:24,zb:20,mcL:12,mcR:12,zy:9,kl:14,byL:11,byR:11,biL:11,biR:11,lookL:22,lookR:22,gy:20,wes:200,ru:4,lza:5,pot:6,dz:18,gr:6,hy:9,jez:18,cx:8,cy:8,zm:6,jb:20};
+const NEUTRAL={ct:0,pi:0,rol:0,oL:.72,oR:.72,dlL:0,dlR:0,byL:0,byR:0,biL:0,biR:0,lookL:0,lookR:0,gy:0,mcL:0,mcR:0,mo:0,mp:0,ug:0,dz:0,ux:0,zb:0,nos:0,wes:0,ru:0,zr:1,lza:0,pot:0,jez:0,gr:0,hy:0,sz:0,zy:0,kl:0,fw:0,pu:0,cx:0,cy:0,zm:1,jb:0};
 Twarz.prototype.zKamery=function(dt){this.T+=dt;const c=this.kam.c,q=this.q;this.ciag(c,dt);if(this.mr<0){this.mr-=dt;if(this.mr<-.13)this.mr=1.5+Math.random()*3}else if(this.kam.sama)this.mr-=dt;else this.mr=1;for(const n in q)q[n]+=(c[n]-q[n])*(1-Math.exp(-dt*(NAK.v&&n!='mo'&&n!='gr'?Math.max(NAK.v,n[0]=='o'?13:n[0]=='l'||n=='gy'?18:4):TEMPO[n]||14)))};
 
 // Miny z przycisku nakładają się na to, co widzi kamera; mówienie i ruch głowy zostają Twoje.

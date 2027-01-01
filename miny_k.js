@@ -19,6 +19,7 @@ const GRUPY=[
   {n:'Foch',p:{...oba('mc',-.45),dz:.45,...oba('o',.45),...oba('bi',.5),lookL:.85,lookR:.85,gy:-.25,ru:.35}}]},
  {n:'Zaczepki',m:[
   {n:'Język',p:{jez:1,...oba('mc',.55),oR:0,oL:.72,byL:.3}},
+  {n:'Hehe',p:Z_KAMERY.hehe.p},
   {n:'Język, złośliwie',p:{jez:1,...oba('mc',-.1),...oba('o',.5),...oba('dl',.35),...oba('bi',.55),nos:.6}},
   {n:'Śmieją się oczy',p:{...oba('mc',.85),...oba('o',0),wes:1,...oba('by',.25),ru:.5,zy:1}},
   {n:'Szeroki uśmiech',p:{...Z_KAMERY.zyczliwy.p,lt:2,...oba('mc',1),mo:.5,...oba('o',.76),...oba('dl',.42),ru:.75}},
