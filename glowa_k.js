@@ -189,9 +189,9 @@ Portret.prototype.rysujK=function(){const g=this.g,W=this.cv.width,H=this.cv.hei
  const sc=cl(s0*.476,.5,1.6),t0=performance.now(),G=PLY.rysuj(Math.abs(this.th),wysG(t.pi),this.th<0,Math.ceil(600*sc*PLY.sk),Math.ceil(552*sc*PLY.sk)),a=G.a,u=a/10,lew=G.lew,f=lew?-1:1;
  const c=t.glowaK(u,lew,sc,G),ax=(270-44*pas(a,25,75))*z,kx=B.k.x,nx=B.dx+263*Math.sin(kx)+27*B.o.x,ny=B.dy+263*(1-Math.cos(kx)),y0=ny-104-482*z-Math.min(0,si)*5+t.q.hy*20+od*.6,x=nx+(lew?-(600*z-ax):-ax),J=lew?[1,0,-1,1]:null,rot=t.rol+Math.sin(this.T*.8)*.005,op={A:J,kul:[0,si*150/672,1,lew?.55:.45]};
  {const P=[[0,.27,.64],[15,.28,.66],[30,.31,.7],[42,.4,.71],[80,.48,.97],[95,.48,.97]],i=Math.max(0,P.findIndex(r=>r[0]>a)-1),k=(a-P[i][0])/(P[i+1][0]-P[i][0]),l=lerp(P[i][1],P[i+1][1],k),r=lerp(P[i][2],P[i+1][2],k);op.wl=[B.lx,B.ly,lew?1-r:l,lew?1-l:r]}
- const tul=n=>this.quad(n,-276.6+B.dx,-165.8+B.dy+od-t.q.hy*6,547,454,kx,B.dx,160+B.dy,{wa:[B.o.x,0],he:[.5,.28,.5,.45],ra:n=='d_przod'?[B.L/454,B.P/454,B.sw,B.dol]:null});
+ const tul=n=>this.quad(n,-276.6+B.dx,-165.8+B.dy+od-t.q.hy*6,547,454,kx,B.dx,160+B.dy,{wa:[B.o.x,0],he:[.5,.28,.5,.45],ra:n!='d_tyl'?[B.L/454,B.P/454,B.sw,B.dol]:null});
  this.wgraj(c,0,this.tx.zywa);const gl=()=>this.quad('zywa',x,y0,600*z,672*z,rot,nx,ny-103,op);
- tul('d_tyl');gl();tul('d_przod');
+ const ub=this.bluza?'b_':'d_';tul(ub+'tyl');gl();tul(ub+'przod');
  // broda przed kołnierzem
  const U=ujF(u),e=c.width/600,g2=c.getContext('2d'),bok=pas(u,0,1),pr=pas(u,4,5.5);g2.save();g2.setTransform(e,0,0,e,270*e,0);g2.globalCompositeOperation='destination-in';g2.fillStyle='#000';g2.beginPath();[[-270,0],[330,0],[330,440],[lerp(82,U.K-8,bok),422],[lerp(40,U.m*.62+38,bok),459],[U.m*.62+8*bok,474],[lerp(lerp(-40,U.m*.62-22,bok),62,pr),lerp(460,457,pr)],[lerp(lerp(-82,U.bl[0]-4,bok),42,pr),lerp(425,441,pr)],[lerp(lerp(-90,U.bl[0]-40,bok),20,pr),lerp(440,426,pr)],[-270,440]].forEach(([x,y])=>g2.lineTo(x,G.u&&x>-90&&x<200&&y>423?Math.max(423,y-50*G.u):y));g2.fill();g2.restore();this.wgraj(c,0,this.tx.zywa);gl();
  // dłonie leżą przed wszystkim

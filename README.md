@@ -1,30 +1,27 @@
-# Kaja: ruch z kamery
+# Kaja
 
-Komiksowa Kaja powtarza ruchy Twojej twarzy: obrót i przechył głowy, spojrzenie, mruganie, brwi i usta, także kształt ust przy mówieniu. Każda część twarzy idzie za Twoją osobno i w swoim natężeniu, a rozpoznany nastrój (na przykład cień uśmiechu, chochlik, powątpiewanie, smutek) lekko dociąga całość; kilka nastrojów może nakładać się naraz. Dodatkowe miny włącza się przyciskami.
+A comic character who follows your face through the camera: head turns and tilts, gaze, blinks, brows, smiles and the shape of your mouth when you speak. Her shoulders follow yours. Without a camera she moves on her own.
 
-Ramiona Kai idą za Twoimi barkami. Jeśli komputer zwalnia, przycisk „Barki z kamery” na górze panelu to wyłącza.
+## Privacy
 
-## Prywatność
+Camera video stays on your device. The page never sends or records it.
 
-Obraz z kamery zostaje na Twoim urządzeniu. Strona nigdzie go nie wysyła. Zapisuje go tylko wtedy, gdy klikniesz „Nagraj próbę”: powstaje film z Twoją twarzą i Kają obok siebie (bez dźwięku) razem z pomiarami twarzy, a plik trafia na Twój dysk dopiero po kliknięciu „Zapisz plik”.
+- Face and shoulder tracking runs in your browser, on your own phone or computer. After the page has loaded it needs no internet connection.
+- The page blocks connections to any address other than its own (Content-Security-Policy in `index.html`).
+- There are no cookies and no analytics.
+- The server that hosts the page sees that it was opened, as with any website.
 
-- Twarz rozpoznaje program działający w Twojej przeglądarce. Po wczytaniu strony działa on także bez internetu.
-- Strona ma wpisaną blokadę połączeń z innymi adresami niż jej własny (Content-Security-Policy w `index.html`).
-- Strona nie używa ciasteczek ani statystyk.
-- Serwer, na którym leży strona, widzi samo jej otwarcie, jak przy każdej stronie w internecie.
+## Kaja instead of your camera in a call
 
-## Kaja zamiast kamery w rozmowie
+Turn on the camera and leave the mouse still for a moment: the bar disappears and only Kaja stays. OBS Studio can capture that window (Window Capture) and pass it on as the OBS Virtual Camera, which you then choose as your camera in the call.
 
-Przycisk „Tylko Kaja” zostawia w oknie sam obraz postaci. Program OBS Studio może przechwycić to okno (Przechwytywanie okna) i podać je dalej jako „OBS Virtual Camera”, którą wybiera się w rozmowie wideo zamiast zwykłej kamery. Rozmówca widzi wtedy Kaję, a nie Twoją twarz.
+Keep the window open and at least partly visible. When it is minimized or fully covered, the browser stops the movement.
 
-- Okna z Kają nie minimalizuj i nie zasłaniaj w całości, bo przeglądarka zatrzyma wtedy ruch. Wystarczy, że widać jego kawałek.
-- Po ruszeniu myszą pojawia się pasek z przyciskami, w tym „Zielone tło” do wycinania postaci. Wyjście także klawiszem Esc.
+## Running it
 
-## Uruchomienie
+Open the page over `https`, for example with GitHub Pages: Settings, Pages, Branch: main, Save. Opening `index.html` directly from disk does not work.
 
-Strona działa pod adresem https://quendiatan.github.io/Kaja/ po włączeniu GitHub Pages: Settings, Pages, Branch: main, Save. Otwarcie pliku `index.html` prosto z dysku nie zadziała.
+## Third-party parts
 
-## Cudze części
-
-- Rozpoznawanie twarzy: MediaPipe Tasks Vision 0.10.21, Google, licencja Apache 2.0 (`licencje/`).
-- Czcionka Alegreya, licencja SIL OFL 1.1 (`licencje/`).
+- Face and shoulder tracking: MediaPipe Tasks Vision 0.10.21, Google, Apache License 2.0 (`licencje/`).
+- Alegreya font, SIL Open Font License 1.1 (`licencje/`).
