@@ -1,7 +1,7 @@
 // Dłonie i ramiona Kai idą za Twoimi. 24 rysunki dłoni (dlonie.webp) to punkt wyjścia: Kaja bierze ten najbliższy Twojemu układowi palców
 // i wygina go tak, żeby każdy staw trafił tam, gdzie jest Twój.
 // Jednostki jak w portrecie; x jak w lustrze (Twoja prawa dłoń jest po prawej stronie ekranu). Strona S: 1 prawa, -1 lewa.
-const DLON={wl:true,r:{},tw:null,ra:{L:0,P:0,kat:0,baza:null,b:0},kadr:0,rekaw:null,
+const DLON={wl:true,rece:false,r:{},tw:null,ra:{L:0,P:0,kat:0,baza:null,b:0},kadr:0,rekaw:null,
  get widac(){return Object.values(this.r).some(h=>h.jest)},
  // twarz na obrazie jest miarą: z niej wiadomo, gdzie dłoń jest względem głowy i jak jest duża
  twarz(l,w,h){const a=l[10],b=l[152];this.tw={x:(1-(a.x+b.x)/2)*w,y:(a.y+b.y)/2*h,H:Math.hypot((a.x-b.x)*w,(a.y-b.y)*h,(a.z-b.z)*w),sx:(1-b.x-(b.x-a.x)*-.25)*w,sy:(b.y+(b.y-a.y)*.25)*h}},
@@ -24,7 +24,7 @@ const DLON={wl:true,r:{},tw:null,ra:{L:0,P:0,kat:0,baza:null,b:0},kadr:0,rekaw:n
  // Gdy program zgubi dłoń (szybki ruch, dłoń przy twarzy), sylwetka zwykle dalej widzi nadgarstek. Dłoń zachowuje wtedy ostatni układ palców i jedzie za nadgarstkiem.
  nadgarstki(l,W,H){for(const[s,i]of[[-1,15],[1,16]]){const h=this.r[s],q=l[i];if(!h)continue;const ok=(q.visibility??1)>.5&&q.x>.02&&q.x<.98&&q.y>.02&&q.y<.97,n=ok?this.wsp((1-q.x)*W,q.y*H):null;
    if(h.jest&&h.od>.1&&n&&h.nd&&h.c){const d=[n[0]-h.nd[0],n[1]-h.nd[1]];if(Math.hypot(...d)<160){for(const c of h.c){c[0]+=d[0];c[1]+=d[1]}h.m=[h.m[0]+d[0],h.m[1]+d[1]];h.trz=.45}}h.nd=n}},
- krok(dt){const R=this.ra,on=this.wl?1:0;let n=0;for(const s of[1,-1]){const h=this.r[s];if(!h)continue;h.od=(h.od??0)+dt;h.trz=Math.max(0,(h.trz||0)-dt);if(!on||h.od>3||(h.od>(h.brzeg?.2:.75)&&!h.trz))h.jest=false;h.v=cl(h.v+(h.jest?dt*4.5:-dt*4));if(h.jest)n=1;
+ krok(dt){const R=this.ra,on=this.wl?1:0;let n=0;for(const s of[1,-1]){const h=this.r[s];if(!h)continue;h.od=(h.od??0)+dt;h.trz=Math.max(0,(h.trz||0)-dt);if(!on||!this.rece||h.od>3||(h.od>(h.brzeg?.2:.75)&&!h.trz))h.jest=false;h.v=cl(h.v+(h.jest?dt*4.5:-dt*4));if(h.jest)n=1;
    if(h.p)for(let i=0;i<21;i++)for(let j=0;j<3;j++){const d=h.c[i][j]-h.p[i][j];h.p[i][j]+=d*(1-Math.exp(-dt*(9+Math.min(26,Math.abs(d)*1.1))))}}
   // gdy pokazujesz dłonie, kadr trochę się odsuwa, żeby się zmieściły
   this.kadr+=((on?n:0)-this.kadr)*(1-Math.exp(-dt*(n?3:1.4)));
