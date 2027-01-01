@@ -2,7 +2,7 @@
 
 Komiksowa Kaja powtarza ruchy Twojej twarzy: obrót i przechył głowy, spojrzenie, mruganie, brwi i usta, także kształt ust przy mówieniu. Każda część twarzy idzie za Twoją osobno i w swoim natężeniu, a rozpoznany nastrój (na przykład cień uśmiechu, chochlik, powątpiewanie, smutek) lekko dociąga całość; kilka nastrojów może nakładać się naraz. Dodatkowe miny włącza się przyciskami.
 
-Kaja powtarza też gesty: dłonie rysują się z położenia Twoich palców, a ramiona idą za Twoimi barkami. Jeśli komputer zwalnia, przycisk „Dłonie i barki z kamery” na górze panelu to wyłącza.
+Kaja powtarza też gesty: narysowane dłonie (24 układy) wyginają się za Twoimi palcami, a ramiona idą za Twoimi barkami. Jeśli komputer zwalnia, przycisk „Dłonie i barki z kamery” na górze panelu to wyłącza.
 
 ## Prywatność
 

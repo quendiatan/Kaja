@@ -23,7 +23,7 @@ function czytaj(ms,dt){if(vi.readyState<2)return;if(vi.currentTime!==ostV){ostV=
 // dłonie i barki: osobne modele, liczone na zmianę i rzadziej niż twarz, żeby mimika została płynna
 let RK=null,SY=null,nrK=0,kosztR=0;
 function rece(ms){if(!DLON.wl||!vi.videoWidth)return;nrK++;const co=kosztR>28?3:2,t=performance.now(),W=vi.videoWidth,H=vi.videoHeight;
- try{if(RK&&nrK%co==0)DLON.dlonie(RK.detectForVideo(vi,ms),W,H);else if(SY&&nrK%(co*2)==1)DLON.barki(SY.detectForVideo(vi,ms),W,H);else return;kosztR+=(performance.now()-t-kosztR)*.1}catch(e){console.warn('dłonie',e);RK=SY=null}}
+ try{if(RK&&nrK%co==0)DLON.dlonie(RK.detectForVideo(vi,ms),W,H);else if(SY&&(nrK%(co*2)==1||nrK%co==1&&Object.values(DLON.r).some(h=>h.jest&&h.od>.08)))DLON.barki(SY.detectForVideo(vi,ms),W,H);else return;kosztR+=(performance.now()-t-kosztR)*.1}catch(e){console.warn('dłonie',e);RK=SY=null}}
 // informacja o prywatności: wyraźna przed włączeniem kamery, drobna w trakcie
 function ekran(w){document.body.classList.toggle('kam',w);uloz()}
 function wylacz(t){NAG.koniec();$('na').hidden=true;strum?.getTracks().forEach(q=>q.stop());strum=null;vi.srcObject=null;cel=null;swiec({});ekran(false);go.textContent='Włącz kamerę';go.setAttribute('aria-pressed',false);ze.hidden=true;pisz(t||'Kamera wyłączona. Kaja znowu żyje sama.')}
@@ -64,8 +64,8 @@ async function rozpoznawanie(){let s=0;const krok=n=>{s+=n;pisz(`Wczytuję rozpo
  const url=URL.createObjectURL(new Blob([wasm],{type:'application/wasm'})),zrob=delegate=>FaceLandmarker.createFromOptions({wasmLoaderPath:new URL('vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:url},{baseOptions:{modelAssetBuffer:model.slice(),delegate},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true});
  try{LM=await zrob('GPU')}catch(e){console.warn('bez karty graficznej',e);LM=await zrob('CPU')}DLON.plik=url}
 // dłonie i barki dochodzą w tle, gdy twarz już działa; bez nich Kaja rusza się jak dotąd
-async function rozpoznawanieRak(){const{HandLandmarker,PoseLandmarker}=await import('./vision_bundle.js'),f={wasmLoaderPath:new URL('vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:DLON.plik},z=async(K,n,o)=>{const m=await zPliku(n,()=>0),d=g=>K.createFromOptions(f,{baseOptions:{modelAssetBuffer:m.slice(),delegate:g},runningMode:'VIDEO',...o});try{return await d('GPU')}catch(e){return d('CPU')}};
- RK=await z(HandLandmarker,'model_dlonie.txt',{numHands:2,minHandDetectionConfidence:.6});SY=await z(PoseLandmarker,'model_sylwetka.txt',{})}
+async function rozpoznawanieRak(){await DLON.obrazy();const{HandLandmarker,PoseLandmarker}=await import('./vision_bundle.js'),f={wasmLoaderPath:new URL('vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:DLON.plik},z=async(K,n,o)=>{const m=await zPliku(n,()=>0),d=g=>K.createFromOptions(f,{baseOptions:{modelAssetBuffer:m.slice(),delegate:g},runningMode:'VIDEO',...o});try{return await d('GPU')}catch(e){return d('CPU')}};
+ RK=await z(HandLandmarker,'model_dlonie.txt',{numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.35});SY=await z(PoseLandmarker,'model_sylwetka.txt',{})}
 
 try{[BG]=await Promise.all([obraz('tlo.jpg'),wczytajTwarz()]);PT=new Portret($('pc'),new Twarz(false));PT.th=PT.ct=0;PT.w=0;uloz();let z;addEventListener('resize',()=>{clearTimeout(z);z=setTimeout(uloz,150)});requestAnimationFrame(klatka);await wczytajKlatki();for(const b of guz.values())b.disabled=false;$('sk').disabled=false;window.PR={get PT(){return PT},get cel(){return cel},zero};
  try{await rozpoznawanie();go.disabled=false;pisz('Gotowe. Włącz kamerę, a Kaja powtórzy Twoje ruchy.');rozpoznawanieRak().catch(e=>console.warn('bez dłoni',e))}catch(e){console.error(e);pisz('Nie udało się wczytać rozpoznawania twarzy. Kaja porusza się na razie sama.')}}

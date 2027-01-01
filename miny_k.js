@@ -1,6 +1,6 @@
 // Jeden zestaw min na stronie z kamerą. Pierwsza grupa (Z_KAMERY z kamera.js) włącza się sama, przyciskiem można ją podejrzeć. Dalej: dawne miny Kai (stara: nazwa scenki z twarz.js) razem z dorobionymi.
 // Nowe są tylko tutaj, nie w grze i nie w „Próbie ruchu”. L i R to lewa i prawa strona ekranu (jak w lustrze).
-// o powieka górna, dl dolna, by brew w górę, bi brew w dół (minus: żal), look i gy spojrzenie, mc kącik ust, ux usta w bok, zb zęby, sz szerokość ust, zy miękki uśmiech, lan i lt narysowany uśmiech z zębami (ciąg i miejsce w nim), jez język, nos zmarszczony, wes śmiejące się zamknięte oczy, ru rumieniec, gr grzywka na oczy, hy schowanie w kołnierz.
+// o powieka górna, dl dolna, by brew w górę, bi brew w dół (minus: żal), look i gy spojrzenie, mc kącik ust, ux usta w bok, zb zęby, sz szerokość ust, zy miękki uśmiech, lan i lt narysowany uśmiech z zębami (ciąg i miejsce w nim), nos zmarszczony, wes śmiejące się zamknięte oczy, ru rumieniec, gr grzywka na oczy, hy schowanie w kołnierz.
 const oba=(n,v)=>({[n+'L']:v,[n+'R']:v}),stare=b=>Object.keys(MINY).filter(n=>!!MINY[n].b==b).map(n=>({n:MINY[n].n,stara:n}));
 const GRUPY=[
  {n:'Odcienie, które czyta z Twojej twarzy',zywe:1,m:Object.entries(Z_KAMERY).map(([k,m])=>({...m,k}))},
@@ -18,9 +18,8 @@ const GRUPY=[
   {n:'Obrzydzenie',p:{nos:1,mcL:-.6,mcR:.1,ux:-.25,...oba('o',.42),...oba('dl',.45),...oba('bi',.75),...oba('by',-.2)}},
   {n:'Foch',p:{...oba('mc',-.45),dz:.45,...oba('o',.45),...oba('bi',.5),lookL:.85,lookR:.85,gy:-.25,ru:.35}}]},
  {n:'Zaczepki',m:[
-  {n:'Język',p:{jez:1,...oba('mc',.55),oR:0,oL:.72,byL:.3}},
+  {n:'Hehe i oczko',p:{...Z_KAMERY.hehe.p,oR:0,dlR:0,oL:.72,byL:.35}},
   {n:'Hehe',p:Z_KAMERY.hehe.p},
-  {n:'Język, złośliwie',p:{jez:1,...oba('mc',-.1),...oba('o',.5),...oba('dl',.35),...oba('bi',.55),nos:.6}},
   {n:'Śmieją się oczy',p:{...oba('mc',.85),...oba('o',0),wes:1,...oba('by',.25),ru:.5,zy:1}},
   {n:'Szeroki uśmiech',p:{...Z_KAMERY.zyczliwy.p,lt:2,...oba('mc',1),mo:.5,...oba('o',.76),...oba('dl',.42),ru:.75}},
   {n:'Uniesiona brew',p:{byR:1.25,byL:-.35,biL:.45,oL:.5,oR:.8,mcL:-.1,mcR:.12}},

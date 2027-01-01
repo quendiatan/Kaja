@@ -1,7 +1,7 @@
 // Kamera -> liczby, którymi porusza się portret. Obraz z kamery nigdzie się nie wyświetla i nigdzie nie jest wysyłany.
 // Strony są jak w lustrze: Twoje lewe oko to oko po lewej stronie ekranu.
 const CZUL={obrot:1.2,pochyl:1.15,usta:1.7,wzrok:1.5}; // czułość: większa liczba to mocniejsza reakcja
-const deg=180/Math.PI,KRZYWE='DFJVW'; // KRZYWE: rysunki ust, które mają prawą i lewą stronę
+const deg=180/Math.PI,KRZYWE='DFJVWX'; // KRZYWE: rysunki ust, które mają prawą i lewą stronę
 
 // surowe pomiary z jednej klatki; m to macierz głowy (kolumnami), b to siły ruchów twarzy, l to punkty twarzy (już z proporcjami obrazu)
 // Same siły ruchów słabo widzą mówienie, więc rozchylenie, szerokość i kąciki ust mierzymy wprost z punktów, w stosunku do rozstawu oczu.
@@ -114,8 +114,7 @@ const Z_KAMERY={
  ukos:{n:'Zerka z ukosa',jak:'popatrz mocno w bok',p:{...obie('look',.95),...obie('o',.6),byR:.45,biL:.25,mcR:.15}},
  oczko:{n:'Oczko',jak:'mrugnij jednym okiem',p:{oR:0,oL:.85,byL:.3,byR:-.1,mcR:.75,mcL:.35,zy:.6,ru:.3}},
  zaduma:{n:'Zaduma',jak:'zamknij oczy na chwilę',p:{...obie('o',0),...obie('by',.15),...obie('bi',-.35),...obie('mc',.3),zy:.8,ru:.25}},
- hehe:{n:'Hehe',jak:'uśmiechnij się i wystaw język',p:{lan:'S',lt:1.8,jb:1,...obie('mc',.6),...obie('o',.66),...obie('dl',.3),...obie('by',.2),ru:.35,zy:1}},
- wystawia:{n:'Wystawia język',jak:'wystaw język i przytrzymaj',p:{jez:1,mo:.45,...obie('mc',.45),...obie('o',.8),...obie('by',.2)}},
+ hehe:{n:'Hehe',jak:'uśmiechnij się i wysuń język z boku ust',p:{lan:'X',lt:.8,mcL:.35,mcR:.8,oL:.72,oR:.62,dlL:.25,dlR:.5,byL:.36,byR:.28,biL:-.3,biR:-.25,ru:.7,zy:1}},
  przygryza:{n:'Przygryza wargę',jak:'wciągnij dolną wargę pod zęby',p:{lan:'T',lt:1,...obie('o',.66),...obie('by',.1),...obie('bi',-.45),...obie('look',-.35),gy:.15,ru:.25}},
  skrzywiona:{n:'Krzywi się',jak:'odsuń rozchylone usta w bok',p:{lan:'W',lt:1,...obie('o',.6),byR:.35,biL:.2,...obie('look',.5),...obie('dl',.2)}},
  grzywka:{n:'Kryje się za grzywką',jak:'pochyl głowę',p:{gr:.9,hy:.55,...obie('bi',-.45),...obie('o',.62)}}};
@@ -275,22 +274,25 @@ function cele(p,z,R=new Czytnik(),dt=.033){const o=(k,s=1)=>Math.max(0,p[k]-z[k]
  if('ABCD'.includes(L))c.lt*=1-powst;if(L=='A')c.lt=Math.min(c.lt,lerp(3,1.35,wbok));
  // szeroki uśmiech z uniesionymi brwiami nie wytrzeszcza oczu
  for(const s of'LR'){c['o'+s]=Math.min(c['o'+s],lerp(1.35,.95,moc));c['by'+s]=Math.min(c['by'+s],lerp(1.25,.5,moc))}c.usm=us;c.moc=moc;c.mowa=mowa;
- // język: musi się utrzymać przez chwilę, żeby Kaja nie wystawiała go przy mówieniu; wtedy usta rysuje portret, a nie ciąg uśmiechów
- R.jt=p.jz>(R.jt>.13?.25:.5)?Math.min((R.jt||0)+dt,.4):Math.max(0,Math.min(R.jt||0,.3)-dt);X.wystawia=R.poz('wystawia',(R.jt>.13?1:0)*(1-prog(mowa,.6,.9)),.04,.05);
- // „hehe”: język przy uśmiechu albo przesunięty w bok ust. Wtedy wychodzi sam koniuszek, po tej stronie, po której masz język albo wyżej uniesiony kącik
- {const t=prog(us,.15,.4);if(R.jt<.05)R.jh=0;else R.jh=Math.max(R.jh||0,t,prog(Math.abs(p.jx||0),.35,.7));const w=X.wystawia*(R.jh||0);X.hehe=R.poz('hehe',w,.03,.06);if(X.wystawia<.1)R.js=0;R.js||=Math.abs(p.jx||0)>.3?Math.sign(p.jx):Math.abs(A)>.08?(A>0?-1:1):R.jo||1;R.jo=R.js;c.jb=R.js*X.hehe;if(X.hehe>.02){const v=X.hehe;X.wystawia*=1-v;if(v>.4){c.lan=L=='F'||L=='D'?L:'S';c.lt=Math.max(L==c.lan?c.lt:0,1.8*v)}c.mo*=1-v;c.zb*=1-v}}
- {const w=X.wystawia;c.jez=w;if(w>.02){c.mo=lerp(c.mo,cl(c.mo,.35,.6),w);c.sz=lerp(c.sz,0,w);c.zb*=1-w;c.dz*=1-w;c.mp*=1-w}}
+ // język: musi się utrzymać przez chwilę, żeby Kaja nie wystawiała go przy mówieniu
+ R.jt=p.jz>(R.jt>.13?.25:.5)?Math.min((R.jt||0)+dt,.4):Math.max(0,Math.min(R.jt||0,.3)-dt);const jezor=(R.jt>.13?1:0)*(1-prog(mowa,.6,.9));
+ // „hehe”: język nigdy nie wychodzi na wprost, tylko z boku uśmiechniętych ust i zawsze z całą twarzą. Ciąg X zaczyna się od lekkiego uśmiechu, potem unosi się kącik, a język wysuwa się na końcu.
+ // Wystarczy, że język wychodzi z boku albo że się przy tym uśmiechasz; strona to ta, po której masz język albo wyżej uniesiony kącik
+ {if(R.jt<.05)R.jh=0;else R.jh=Math.max(R.jh||0,prog(us,.08,.25),prog(Math.abs(p.jx||0),.25,.5));if((R.jw||0)<.05||Math.abs(p.jx||0)>.35&&p.jx*R.js<0)R.js=0;const w=R.jw=R.poz('hehe',jezor*(R.jh||0),.09,.13);X.hehe=w;R.js||=Math.abs(p.jx||0)>.25?Math.sign(p.jx):Math.abs(A)>.08?(A>0?-1:1):R.jo||1;R.jo=R.js;
+  if(w>.02){const s=R.js>0?'R':'L',d=R.js>0?'L':'R',m=(k,v)=>{c[k]=lerp(c[k],v,w)};if(w>.12){c.lan='X';c.lr=R.js<0;c.lt=.8*w}c.mo*=1-w;c.zb*=1-w;c.dz*=1-w;c.mp*=1-w;
+   // oczy i policzki grają z językiem: uniesiony policzek podpiera powiekę po stronie języka
+   m('mc'+s,.8);m('mc'+d,.35);m('dl'+s,.5);m('dl'+d,.28);c['o'+s]=Math.min(c['o'+s],lerp(2,.62,w));c['o'+d]=Math.min(c['o'+d],lerp(2,.72,w));m('by'+s,.28);m('by'+d,.36);m('bi'+s,-.25);m('bi'+d,-.3);c.ru=Math.max(c.ru,.7*w);c.zy=Math.max(c.zy,w)}}
  // siła odcieni na liście
  R.X=X;R.widac=Object.keys(X).filter(k=>X[k]>.45);return c}
 
-const TEMPO={oL:32,oR:32,mo:34,sz:28,fw:28,mp:24,zb:20,mcL:12,mcR:12,zy:9,kl:14,byL:11,byR:11,biL:11,biR:11,lookL:22,lookR:22,gy:20,wes:200,ru:4,lza:5,pot:6,dz:18,gr:6,hy:9,jez:18,cx:8,cy:8,zm:6,jb:20};
-const NEUTRAL={ct:0,pi:0,rol:0,oL:.72,oR:.72,dlL:0,dlR:0,byL:0,byR:0,biL:0,biR:0,lookL:0,lookR:0,gy:0,mcL:0,mcR:0,mo:0,mp:0,ug:0,dz:0,ux:0,zb:0,nos:0,wes:0,ru:0,zr:1,lza:0,pot:0,jez:0,gr:0,hy:0,sz:0,zy:0,kl:0,fw:0,pu:0,cx:0,cy:0,zm:1,jb:0};
+const TEMPO={oL:32,oR:32,mo:34,sz:28,fw:28,mp:24,zb:20,mcL:12,mcR:12,zy:9,kl:14,byL:11,byR:11,biL:11,biR:11,lookL:22,lookR:22,gy:20,wes:200,ru:4,lza:5,pot:6,dz:18,gr:6,hy:9,cx:8,cy:8,zm:6};
+const NEUTRAL={ct:0,pi:0,rol:0,oL:.72,oR:.72,dlL:0,dlR:0,byL:0,byR:0,biL:0,biR:0,lookL:0,lookR:0,gy:0,mcL:0,mcR:0,mo:0,mp:0,ug:0,dz:0,ux:0,zb:0,nos:0,wes:0,ru:0,zr:1,lza:0,pot:0,gr:0,hy:0,sz:0,zy:0,kl:0,fw:0,pu:0,cx:0,cy:0,zm:1};
 Twarz.prototype.zKamery=function(dt){this.T+=dt;const c=this.kam.c,q=this.q;this.ciag(c,dt);if(this.mr<0){this.mr-=dt;if(this.mr<-.13)this.mr=1.5+Math.random()*3}else if(this.kam.sama)this.mr-=dt;else this.mr=1;for(const n in q)q[n]+=(c[n]-q[n])*(1-Math.exp(-dt*(NAK.v&&n!='mo'&&n!='gr'?Math.max(NAK.v,n[0]=='o'?13:n[0]=='l'||n=='gy'?18:4):TEMPO[n]||14)))};
 
 // Miny z przycisku nakładają się na to, co widzi kamera; mówienie i ruch głowy zostają Twoje.
 // Dawne miny Kai (MINY z twarz.js) to krótkie scenki: grają raz i same się kończą. Nowe (MINY_K) trwają, aż je wyłączysz.
 // ciągi uśmiechów: stary rysunek przenika w nowy (zm: 0..1), usta nie muszą się po drodze zamykać
-Twarz.prototype.ciag=function(c,dt){const g=c.jez>.05?0:c.lt||0,lr=!!c.lr;this.lt??=0;this.zm=Math.min(1,(this.zm??1)+dt/.17);
+Twarz.prototype.ciag=function(c,dt){const g=c.lt||0,lr=!!c.lr;this.lt??=0;this.zm=Math.min(1,(this.zm??1)+dt/.17);
  if(c.lan&&(c.lan!=this.lan||(KRZYWE.includes(c.lan)&&lr!=!!this.lr))&&this.zm>=1){if(this.lt>.03){this.st={lan:this.lan,lt:this.lt,lr:this.lr};this.zm=0;this.lt=Math.min(g,this.lt)}this.lan=c.lan;this.lr=lr}
  this.lt+=((c.lan==this.lan||!c.lan?g:this.lt)-this.lt)*(1-Math.exp(-dt*(g<this.lt?16:14)));if(g==0&&this.lt<.01)this.lt=0;
  // śmiejące się oczy: dopiero gdy powieki naprawdę zeszły się w uśmiechu
