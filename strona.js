@@ -1,15 +1,16 @@
 const $=i=>document.getElementById(i),vi=$('vi'),go=$('go'),ze=$('ze'),spokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pisz=t=>{if($('st').textContent!=t)$('st').textContent=t};
-let PT,BG,D=1,LM=null,strum=null,zero=new Zero(),czyt=new Czytnik(),ostT=0,cel=null,ostV=-1,brak=0;
+let PT,BG,D=1,LM=null,strum=null,zero=new Zero(),czyt=new Czytnik(),ostT=0,cel=null,ostV=-1,brak=0,zielone=false;
 
 // --- portret ---
 const obraz=n=>new Promise((ok,zle)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=zle;i.src=n});
 function uloz(){const r=$('po').getBoundingClientRect();D=Math.min(devicePixelRatio||1,2);for(const n of['pb','pc','pd']){$(n).width=r.width*D;$(n).height=r.height*D}
- const c=$('pb'),g=c.getContext('2d'),s=Math.max(c.width/BG.width*1.5,c.height/BG.height*1.5);g.filter=`blur(${7*D}px) brightness(.62)`;g.drawImage(BG,c.width/2-BG.width*s*.5,-BG.height*s*.12,BG.width*s,BG.height*s)}
-function deszcz(T){const c=$('pd'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.strokeStyle='rgba(205,216,228,.2)';g.lineWidth=1.3*D;g.beginPath();for(let i=0;i<60;i++){const s=Math.sin(i*91.7)*43758.5,u=s-Math.floor(s),x=(i*73.3+u*400)*D%w,y=((u*999+T*(900+u*500))*D%(h+80*D))-40*D;g.moveTo(x,y);g.lineTo(x-4*D,y+(30+u*24)*D)}g.stroke()}
+ const c=$('pb'),g=c.getContext('2d');if(zielone){g.fillStyle='#00b140';g.fillRect(0,0,c.width,c.height);return}const s=Math.max(c.width/BG.width*1.5,c.height/BG.height*1.5);g.filter=`blur(${7*D}px) brightness(.62)`;g.drawImage(BG,c.width/2-BG.width*s*.5,-BG.height*s*.12,BG.width*s,BG.height*s)}
+function deszcz(T){const c=$('pd'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);if(zielone)return;g.strokeStyle='rgba(205,216,228,.2)';g.lineWidth=1.3*D;g.beginPath();for(let i=0;i<60;i++){const s=Math.sin(i*91.7)*43758.5,u=s-Math.floor(s),x=(i*73.3+u*400)*D%w,y=((u*999+T*(900+u*500))*D%(h+80*D))-40*D;g.moveTo(x,y);g.lineTo(x-4*D,y+(30+u*24)*D)}g.stroke()}
 let ost=0,ryt=0;
 function klatka(ms){requestAnimationFrame(klatka);const dt=Math.min(.05,(ms-ost)/1000);ost=ms;if(strum)czytaj(ms,dt);const na=NAK.mina||NAK.dod.size;
- if(strum&&cel)steruj(PT,naloz(cel,dt));else if(na||(PT.tw.kam&&strum)){const T=ms/1000;steruj(PT,naloz(spokoj?NEUTRAL:{...NEUTRAL,ct:Math.sin(T*.6)*11,pi:Math.sin(T*.43)*4,rol:Math.sin(T*.37)*.04},dt),true)}else steruj(PT,null);
+ // gdy twarz zniknie z kadru, Kaja nie zastyga: oddycha, mruga i lekko się kołysze
+ if(strum&&cel&&brak<=.7)steruj(PT,naloz(cel,dt));else if(na||(PT.tw.kam&&strum)){const T=ms/1000;steruj(PT,naloz(spokoj?NEUTRAL:{...NEUTRAL,ct:Math.sin(T*.6)*11,pi:Math.sin(T*.43)*4,rol:Math.sin(T*.37)*.04},dt),true)}else steruj(PT,null);
  if(!spokoj||strum||na)PT.krok(dt);ryt+=dt;if(ryt<1/45)return;ryt=0;PT.rysuj();NAG.klatka(ms);deszcz(spokoj?0:ms/1000)}
 
 // --- kamera ---
@@ -25,6 +26,13 @@ go.onclick=async()=>{if(strum){wylacz();return}go.disabled=true;pisz('Zgódź si
  try{const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'}});vi.srcObject=s;await vi.play();strum=s;ekran(true);s.getVideoTracks()[0].onended=()=>wylacz('Kamera się rozłączyła.');zero.od();czyt=new Czytnik();brak=0;ostV=-1;go.textContent='Wyłącz kamerę';go.setAttribute('aria-pressed',true);ze.hidden=$('na').hidden=false}
  catch(e){pisz(e.name=='NotFoundError'?'Nie znalazłem kamery w tym komputerze.':e.name=='NotReadableError'?'Kamera jest zajęta przez inny program. Zamknij go i spróbuj jeszcze raz.':'Kamera jest zablokowana. Jeśli zgoda już jest, kliknij jeszcze raz. Jeśli to nie pomaga, otwórz tę stronę w Chrome.')}
  go.disabled=false};
+// --- sam obraz Kai, bez przycisków: to okno przechwytuje program do rozmów wideo albo nagrywania ---
+let mysz=0;const ruszyl=()=>{const b=document.body.classList;b.add('rusza');clearTimeout(mysz);mysz=setTimeout(()=>b.remove('rusza'),2500)};
+function sama(w){document.body.classList.toggle('sama',w);if(!w&&zielone)tlo(false);uloz();if(w)ruszyl();$(w?'wr':'sk').focus({preventScroll:true});if(w)$('wr').blur()}
+function tlo(z){zielone=z;$('zi').setAttribute('aria-pressed',z);$('zi').textContent=z?'Ulica w tle':'Zielone tło';uloz()}
+$('sk').onclick=()=>{NAG.koniec();sama(true)};$('wr').onclick=()=>sama(false);$('zi').onclick=()=>{tlo(!zielone);$('zi').blur()};
+addEventListener('pointermove',()=>{if(document.body.classList.contains('sama'))ruszyl()});addEventListener('pointerdown',()=>{if(document.body.classList.contains('sama'))ruszyl()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('sama'))sama(false)});
 $('na').onclick=()=>NAG.zapytaj();
 ze.onclick=()=>{zero.od();czyt=new Czytnik()};
 
@@ -48,6 +56,6 @@ async function rozpoznawanie(){let s=0;const krok=n=>{s+=n;pisz(`Wczytuję rozpo
  const url=URL.createObjectURL(new Blob([wasm],{type:'application/wasm'})),zrob=delegate=>FaceLandmarker.createFromOptions({wasmLoaderPath:new URL('vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:url},{baseOptions:{modelAssetBuffer:model.slice(),delegate},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true});
  try{LM=await zrob('GPU')}catch(e){console.warn('bez karty graficznej',e);LM=await zrob('CPU')}}
 
-try{[BG]=await Promise.all([obraz('tlo.jpg'),wczytajTwarz()]);PT=new Portret($('pc'),new Twarz(false));PT.th=PT.ct=0;PT.w=0;uloz();let z;addEventListener('resize',()=>{clearTimeout(z);z=setTimeout(uloz,150)});requestAnimationFrame(klatka);await wczytajKlatki();for(const b of guz.values())b.disabled=false;window.PR={get PT(){return PT},get cel(){return cel},zero};
+try{[BG]=await Promise.all([obraz('tlo.jpg'),wczytajTwarz()]);PT=new Portret($('pc'),new Twarz(false));PT.th=PT.ct=0;PT.w=0;uloz();let z;addEventListener('resize',()=>{clearTimeout(z);z=setTimeout(uloz,150)});requestAnimationFrame(klatka);await wczytajKlatki();for(const b of guz.values())b.disabled=false;$('sk').disabled=false;window.PR={get PT(){return PT},get cel(){return cel},zero};
  try{await rozpoznawanie();go.disabled=false;pisz('Gotowe. Włącz kamerę, a Kaja powtórzy Twoje ruchy.')}catch(e){console.error(e);pisz('Nie udało się wczytać rozpoznawania twarzy. Kaja porusza się na razie sama.')}}
 catch(e){console.error(e);pisz('Nie udało się wczytać portretu. Odśwież stronę.')}

@@ -11,6 +11,13 @@ Obraz z kamery zostaje na Twoim urządzeniu. Strona nigdzie go nie wysyła. Zapi
 - Strona nie używa ciasteczek ani statystyk.
 - Serwer, na którym leży strona, widzi samo jej otwarcie, jak przy każdej stronie w internecie.
 
+## Kaja zamiast kamery w rozmowie
+
+Przycisk „Tylko Kaja” zostawia w oknie sam obraz postaci. Program OBS Studio może przechwycić to okno (Przechwytywanie okna) i podać je dalej jako „OBS Virtual Camera”, którą wybiera się w rozmowie wideo zamiast zwykłej kamery. Rozmówca widzi wtedy Kaję, a nie Twoją twarz.
+
+- Okna z Kają nie minimalizuj i nie zasłaniaj w całości, bo przeglądarka zatrzyma wtedy ruch. Wystarczy, że widać jego kawałek.
+- Po ruszeniu myszą pojawia się pasek z przyciskami, w tym „Zielone tło” do wycinania postaci. Wyjście także klawiszem Esc.
+
 ## Uruchomienie
 
 Strona działa pod adresem https://quendiatan.github.io/Kaja/ po włączeniu GitHub Pages: Settings, Pages, Branch: main, Save. Otwarcie pliku `index.html` prosto z dysku nie zadziała.
