@@ -154,9 +154,19 @@ Twarz.prototype.glowaK=function(f,lew,sc,W){const c=this.cK||(this.cK=document.c
  return c};
 
 // --- portret w trybie kamery ---
+// Ciało i włosy. Ramiona idą za głową z opóźnieniem i lekko ją przeważają, końcówki włosów doganiają ją na sprężynie.
+// RUCH.cialo=false przywraca nieruchome ramiona.
+const RUCH={cialo:true},sprez=(o,cel,k,c,dt)=>{for(let i=0;i<2;i++){o.v+=((cel-o.x)*k-o.v*c)*dt/2;o.x+=o.v*dt/2}return o.x};
+Portret.prototype.cialo=function(c,dt){const t=this.tw,q=t.q,B=this.B??={k:{x:0,v:0},o:{x:0,v:0},hx:{x:0,v:0},hy:{x:0,v:0},ct:0},w=RUCH.cialo?1:0;
+ B.ct+=(cl(c.ct,-80,80)-B.ct)*(1-Math.exp(-dt*9));
+ // k: przechył tułowia, o: obrót klatki piersiowej
+ sprez(B.k,w*(q.cx*.55/263+t.rol*.24),75,13,dt);sprez(B.o,w*cl(B.ct/80,-1,1)*.62,48,11,dt);
+ B.dx=w*q.cx*.45;B.dy=w*(q.cy*-1-Math.min(0,t.pi)*.22);
+ const gx=B.dx+263*B.k.x+27*B.o.x+B.ct*1.5+t.rol*110,gy=B.dy-t.pi*1.6;if(!w||!B.jest){B.hx.x=gx;B.hy.x=gy;B.hx.v=B.hy.v=0;B.jest=true}
+ sprez(B.hx,gx,95,6.5,dt);sprez(B.hy,gy,120,8,dt);B.lx=w*(.03*Math.tanh((B.hx.x-gx)*.0016/.03)-.05*t.rol);B.ly=w*.014*Math.tanh((B.hy.x-gy)*.0012/.014);B.zm=w?q.zm:1};
 Portret.prototype.krokK=function(dt){this.T+=dt;const t=this.tw,c=t.kam.c;t.zKamery(dt);
  // mały ruch idzie miękko, duży szybko dogania głowę; nigdy nie przeskakuje
- const goni=(x,cel,s)=>x+(cel-x)*(1-Math.exp(-dt*(7+Math.abs(cel-x)*s)));this.obrot(c.ct,goni);t.pi=goni(t.pi||0,cl(c.pi,-24,24),.7);PLY.krok(wysG(t.pi),dt);t.rol=goni((t.rol||0)*57.3,c.rol*57.3,.6)/57.3};
+ const goni=(x,cel,s)=>x+(cel-x)*(1-Math.exp(-dt*(7+Math.abs(cel-x)*s)));this.obrot(c.ct,goni);t.pi=goni(t.pi||0,cl(c.pi,-24,24),.7);PLY.krok(wysG(t.pi),dt);t.rol=goni((t.rol||0)*57.3,c.rol*57.3,.6)/57.3;this.cialo(c,dt)};
 // Między 42 a 70 stopni nie ma ładnego rysunku: drugie oko już zniknęło, a policzek po tamtej stronie jeszcze widać. Kaja ma więc
 // dwoje oczu do 42 stopni i od razu przeskakuje na widok z jednym. Przeskok w jedną stronę jest przy 50 stopniach Twojej głowy, a z powrotem przy 42, żeby na granicy nic nie skakało.
 Portret.prototype.obrot=function(ct,goni){const a=Math.abs(ct),z=Math.sign(ct)||1,t=Math.abs(this.th),zt=Math.sign(this.th)||1;this.bk=this.bk?a>42:a>50;
@@ -166,10 +176,13 @@ Portret.prototype.obrot=function(ct,goni){const a=Math.abs(ct),z=Math.sign(ct)||
 // uniesienie głowy: 0 na wprost, 1 lekko, 2 mocno
 const wysG=p=>p<=0?0:p<11?p/11:1+(p-11)/13;
 Portret.prototype.rysujK=function(){const g=this.g,W=this.cv.width,H=this.cv.height,t=this.tw,od=Math.sin(this.T*1.5)*1.3,z=.476,si=Math.sin(Math.min(0,t.pi)*Math.PI/180);g.viewport(0,0,W,H);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);this.s=H/336;this.Y=H*1.015;this.sm=0;this.X=W*(.5-.03*Math.sin(this.th*Math.PI/180));PLY.blisko=t.pi>-4;
- const sc=cl(this.s*.476,.5,1.6),t0=performance.now(),G=PLY.rysuj(Math.abs(this.th),wysG(t.pi),this.th<0,Math.ceil(600*sc*PLY.sk),Math.ceil(552*sc*PLY.sk)),a=G.a,u=a/10,lew=G.lew,f=lew?-1:1;
- const c=t.glowaK(u,lew,sc,G),ax=(270-44*pas(a,25,75))*z,y0=-104-482*z-Math.min(0,si)*5+t.q.hy*20+od*.6,x=lew?-(600*z-ax):-ax,J=lew?[1,0,-1,1]:null,rot=t.rol+Math.sin(this.T*.8)*.005,op={A:J,kul:[0,si*150/672,1,lew?.55:.45]};
- this.wgraj(c,0,this.tx.zywa);const gl=()=>this.quad('zywa',x,y0,600*z,672*z,rot,0,-103,op);
- this.quad('d_tyl',-276.6,-165.8+od-t.q.hy*6,547,454,0,0,0);gl();this.quad('d_przod',-276.6,-165.8+od-t.q.hy*6,547,454,0,0,0);
+ const s0=this.s,B=this.B||{k:{x:0},o:{x:0},dx:0,dy:0,lx:0,ly:0,zm:1};this.s*=B.zm;this.Y+=150*(this.s-s0);
+ const sc=cl(s0*.476,.5,1.6),t0=performance.now(),G=PLY.rysuj(Math.abs(this.th),wysG(t.pi),this.th<0,Math.ceil(600*sc*PLY.sk),Math.ceil(552*sc*PLY.sk)),a=G.a,u=a/10,lew=G.lew,f=lew?-1:1;
+ const c=t.glowaK(u,lew,sc,G),ax=(270-44*pas(a,25,75))*z,kx=B.k.x,nx=B.dx+263*Math.sin(kx)+27*B.o.x,ny=B.dy+263*(1-Math.cos(kx)),y0=ny-104-482*z-Math.min(0,si)*5+t.q.hy*20+od*.6,x=nx+(lew?-(600*z-ax):-ax),J=lew?[1,0,-1,1]:null,rot=t.rol+Math.sin(this.T*.8)*.005,op={A:J,kul:[0,si*150/672,1,lew?.55:.45]};
+ {const P=[[0,.27,.64],[15,.28,.66],[30,.31,.7],[42,.4,.71],[80,.48,.97],[95,.48,.97]],i=Math.max(0,P.findIndex(r=>r[0]>a)-1),k=(a-P[i][0])/(P[i+1][0]-P[i][0]),l=lerp(P[i][1],P[i+1][1],k),r=lerp(P[i][2],P[i+1][2],k);op.wl=[B.lx,B.ly,lew?1-r:l,lew?1-l:r]}
+ const tul=n=>this.quad(n,-276.6+B.dx,-165.8+B.dy+od-t.q.hy*6,547,454,kx,B.dx,160+B.dy,{wa:[B.o.x,0],he:[.5,.28,.5,.45]});
+ this.wgraj(c,0,this.tx.zywa);const gl=()=>this.quad('zywa',x,y0,600*z,672*z,rot,nx,ny-103,op);
+ tul('d_tyl');gl();tul('d_przod');
  // broda przed kołnierzem
  const U=ujF(u),e=c.width/600,g2=c.getContext('2d'),bok=pas(u,0,1),pr=pas(u,4,5.5);g2.save();g2.setTransform(e,0,0,e,270*e,0);g2.globalCompositeOperation='destination-in';g2.fillStyle='#000';g2.beginPath();[[-270,0],[330,0],[330,440],[lerp(82,U.K-8,bok),422],[lerp(40,U.m*.62+38,bok),459],[U.m*.62+8*bok,474],[lerp(lerp(-40,U.m*.62-22,bok),62,pr),lerp(460,457,pr)],[lerp(lerp(-82,U.bl[0]-4,bok),42,pr),lerp(425,441,pr)],[lerp(lerp(-90,U.bl[0]-40,bok),20,pr),lerp(440,426,pr)],[-270,440]].forEach(([x,y])=>g2.lineTo(x,G.u&&x>-90&&x<200&&y>423?Math.max(423,y-50*G.u):y));g2.fill();g2.restore();this.wgraj(c,0,this.tx.zywa);gl();
  // na słabym komputerze głowa składa się w mniejszym rozmiarze, żeby ruch dalej był płynny

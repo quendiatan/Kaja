@@ -43,6 +43,8 @@ const sila={};function swiec(X){for(const k in zywe){const v=Math.round((X[k]||0
 const odswiez=()=>guz.forEach((b,m)=>b.setAttribute('aria-pressed',m.przel?NAK.nies:m.d?NAK.dod.has(m):NAK.mina==m));NAK.zmiana=odswiez;
 function przelacz(m){if(m.przel){NAK.nies=!NAK.nies;odswiez();return}m.s=Math.random()<.5?-1:1;if(m.d){NAK.dod.has(m)?NAK.dod.delete(m):NAK.dod.add(m)}else{NAK.mina=NAK.mina==m?null:m;NAK.t=0}odswiez()}
 for(const gr of GRUPY){const d=document.createElement('div'),h=document.createElement('h2');h.textContent=gr.n;d.append(h);if(gr.zywe)d.className='zywe';for(const m of gr.m){const b=document.createElement('button'),k=skroty.indexOf(m);b.textContent=(k<0?'':k+1+'. ')+m.n;if(m.jak){const o=document.createElement('small');o.textContent=m.jak;b.append(o);zywe[m.k]=b}b.disabled=true;b.setAttribute('aria-pressed',false);b.onclick=()=>przelacz(m);guz.set(m,b);d.append(b)}mi.append(d)}
+// ramiona, włosy i odległość: można wyłączyć i porównać
+{const d=document.createElement('div'),h=document.createElement('h2'),b=document.createElement('button');h.textContent='Ruch';b.textContent='Ciało i włosy idą za głową';b.setAttribute('aria-pressed',true);b.onclick=()=>b.setAttribute('aria-pressed',RUCH.cialo=!RUCH.cialo);d.append(h,b);mi.prepend(d)}
 odswiez();
 const gotowe=()=>!guz.get(skroty[0]).disabled;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!gotowe())return;if(e.key=='Escape'){NAK.mina=null;NAK.dod.clear();odswiez()}else if(!e.repeat&&e.key>='1'&&e.key<='9')przelacz(skroty[e.key-1])});
